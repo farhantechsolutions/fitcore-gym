@@ -1,0 +1,279 @@
+@import "tailwindcss";
+
+/* Three colours. Ink and paper carry the structure; brick is the only
+   accent and it is spent deliberately — the trial offer, labels, hovers,
+   duotone tints, errors. Nothing else gets to be a colour. */
+@theme inline {
+  --color-ink: #12100e;
+  --color-paper: #f2ead8;
+  --color-brick: #b23a2a;
+  --color-muted: #6d6355;
+  --color-line: #cfc3ad;
+
+  --font-sans: var(--font-barlow);
+  --font-display: var(--font-barlow-condensed);
+}
+
+:root {
+  --ink: #12100e;
+  --paper: #f2ead8;
+  --brick: #b23a2a;
+  --muted: #6d6355;
+  --line: #cfc3ad;
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+
+  html {
+    /* Deliberately not `scroll-behavior: smooth`: ScrollTrigger restores the
+       scroll position after a refresh, and a smooth-scrolling root turns that
+       restore into an animation the browser can drop, snapping readers to the
+       top of the page. */
+    scrollbar-color: var(--brick) var(--paper);
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-barlow), system-ui, sans-serif;
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--brick);
+    color: var(--paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brick);
+    outline-offset: 3px;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+
+  select {
+    color-scheme: light;
+  }
+}
+
+@layer components {
+  .display-face {
+    font-family: var(--font-barlow-condensed), system-ui, sans-serif;
+    font-weight: 800;
+    line-height: 0.82;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+  }
+
+  .label-face {
+    font-family: var(--font-barlow-condensed), system-ui, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  .text-outline-ink {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--ink);
+  }
+
+  .text-outline-paper {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--paper);
+  }
+
+  .grain {
+    position: relative;
+  }
+
+  .grain::after {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+    opacity: 0.07;
+    pointer-events: none;
+    content: "";
+  }
+
+  .clip-frame {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Motion.
+ *
+ * The entrance runs as a CSS animation from the very first frame, so the
+ * hero is never hidden waiting for JavaScript — that is what keeps LCP and
+ * Speed Index honest. The reading rule is the one scroll effect cheap enough
+ * to leave in CSS. Everything else that moves with the scroll is GSAP
+ * (`components/motion/motion-layer.tsx`), loaded as its own chunk only after
+ * the reader shows intent.
+ *
+ * Everything is inside `prefers-reduced-motion: no-preference`. With
+ * reduced motion nothing moves, nothing is pre-hidden, and every number is
+ * already final.
+ * ------------------------------------------------------------------ */
+
+/* Opacity and transform only: both are composited, so a line can enter
+   without repainting the outlined type on the main thread. */
+@keyframes enter-line {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes enter-stamp {
+  from {
+    opacity: 0;
+    rotate: -14deg;
+    scale: 0.82;
+  }
+  to {
+    opacity: 1;
+    rotate: -6deg;
+    scale: 1;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes read-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes faq-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero-line] {
+    animation: enter-line 1.05s cubic-bezier(0.19, 1, 0.22, 1) both;
+  }
+
+  /* The poster is set line by line, so each line follows the one above. */
+  [data-hero-line]:nth-child(2) {
+    animation-delay: 70ms;
+  }
+
+  [data-hero-line]:nth-child(3) {
+    animation-delay: 140ms;
+  }
+
+  [data-hero-fade] {
+    animation: enter-fade 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+  }
+
+  [data-stamp] {
+    animation: enter-stamp 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s both;
+  }
+
+  .marquee-track {
+    animation: marquee 52s linear infinite;
+  }
+
+  details[open] > [data-faq-panel] {
+    animation: faq-in 0.35s ease-out both;
+  }
+}
+
+/* The reading rule is the one scroll effect cheap enough to leave in CSS:
+   it is a single composited scale, and it is not worth a ScrollTrigger. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-progress] {
+      transform-origin: left center;
+      animation: read-progress 1s linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .marquee-track {
+    animation: none;
+  }
+
+  /* The stamp keeps its angle under reduced motion: a rotation is a mark,
+     not a movement. */
+  [data-stamp] {
+    rotate: -6deg;
+  }
+
+  /* The reading rule only means anything while it tracks the scroll, which
+     is itself motion. Without motion it would just sit there full width. */
+  [data-progress] {
+    opacity: 0;
+  }
+}
