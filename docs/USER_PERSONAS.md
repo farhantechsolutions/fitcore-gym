@@ -276,6 +276,8 @@ He regularly visits the gym and wants easy access to basic account information w
 - Not having access to personal attendance history.
 - Missing information about available classes.
 
+In v1, staff manage these records and members receive receipts and updates from reception. The needs below describe the deferred member portal.
+
 ### Needs from the Platform
 
 - Personal member dashboard.
@@ -296,9 +298,9 @@ He regularly visits the gym and wants easy access to basic account information w
 
 ### Priority
 
-**High**
+**Future**
 
-The basic member portal is included in the MVP.
+Members are managed by staff in v1. The member portal is postponed to a future update; the schema keeps an optional Member–User link ready for it.
 
 ---
 
@@ -376,7 +378,7 @@ Not every persona interacts with the platform equally often.
 1. **Receptionist:** Optimize common operations such as member search, registration, payments, and check-in.
 2. **Manager:** Make operational information easy to access and manage.
 3. **Owner:** Provide useful business summaries without overwhelming the dashboard.
-4. **Member:** Make personal information accessible through a simple mobile-friendly portal.
+4. **Member (future portal):** Keep member data ready to expose through a simple mobile-friendly portal in a future release.
 5. **Potential customer:** Make the public website clear, trustworthy, and easy to navigate.
 6. **Trainer:** Establish appropriate role boundaries and prepare for future training features.
 
@@ -412,13 +414,13 @@ Examples:
 
 Different users have different responsibilities.
 
-A receptionist should not see unnecessary financial analytics or system configuration options. A member should not see staff management features.
+A receptionist should not see unnecessary financial analytics or system configuration options. When the member portal is introduced, a member should not see staff management features.
 
 ### 10.4 Design for Mobile
 
-The public website and member portal should be mobile-friendly.
+The public website should be mobile-friendly.
 
-The management dashboard should work on smaller screens, although desktop and tablet usage will be especially important for front-desk workflows.
+The management dashboard should work on smaller screens, although desktop and tablet usage will be especially important for front-desk workflows. A future member portal must also be mobile-friendly.
 
 ### 10.5 Avoid Technical Complexity
 

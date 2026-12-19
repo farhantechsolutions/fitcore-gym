@@ -263,7 +263,7 @@ The FitCore Gym digital platform aims to achieve the following:
 
 ## 8. Proposed Digital Solution
 
-The proposed solution consists of three connected interfaces.
+The proposed solution consists of two interfaces in v1, with a member portal planned for a future release.
 
 ### 8.1 Public Website
 
@@ -290,11 +290,11 @@ An internal application that allows authorized staff to:
 - Manage trainers and classes.
 - Record expenses.
 - View reports and analytics.
-- Manage staff accounts and permissions.
+- Manage staff accounts and roles.
 
-### 8.3 Member Portal
+### 8.3 Member Portal (Deferred — future release)
 
-A member-facing application that allows registered members to:
+The initial release is staff-only. A member-facing portal is planned for a future update and is not part of v1. When introduced, it would allow registered members to:
 
 - View membership information.
 - Check membership expiry.
@@ -313,8 +313,9 @@ The initial implementation will follow these assumptions:
 - The application is web-based.
 - The interface is initially in English.
 - The public website and management system share the same backend.
+- The initial release is staff-only; member self-service, notifications, and self-service password reset/email verification are deferred.
 - The system supports multiple staff accounts.
-- Access is controlled through user roles and permissions.
+- Access is controlled through fixed staff roles and server-side permissions.
 - Payment recording is manual in the initial release.
 - No external biometric hardware is required initially.
 - No native mobile application is required.
@@ -347,7 +348,7 @@ The proposed platform will be considered successful when:
 - Staff can record and review attendance.
 - Potential customers can submit enquiries through the website.
 - Enquiries can be managed and converted into members.
-- Members can access their personal information.
+- Member records and history are available to authorized staff.
 - Authorized users can view relevant business reports.
 - Users can access only the functionality permitted by their roles.
 - The complete platform works reliably across desktop and mobile browsers.

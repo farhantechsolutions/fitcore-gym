@@ -1,758 +1,244 @@
 # FitCore Gym — Database Schema
 
-## 1. Database design overview
+## 1. Overview
 
-**Database:** PostgreSQL  
-**ORM:** Prisma  
-**Authentication:** Auth.js  
-**Authorization:** Custom Role-Based Access Control (RBAC)
+**Database:** PostgreSQL 15+ (Neon)  
+**ORM:** Prisma 8 (`@prisma/orm-postgres`)  
+**Data contract:** `src/prisma/contract.prisma` (emits `contract.json` and `contract.d.ts`)  
+**CLI config:** `prisma.config.ts`  
+**Runtime client:** `src/prisma/db.ts`  
+**Authentication:** Auth.js — Credentials provider, JWT sessions, staff-only
 
-The database is designed for a single-location gym management application.
+Prisma 8 is contract-first. `src/prisma/contract.prisma` is the source of truth for tables, relations, enums, indexes, checks, and constraints. `contract.json` and `contract.d.ts` are generated artifacts and must never be edited by hand. Application code uses `db` from `@/src/prisma/db` (`db.orm.public.<Model>` or `db.sql.public.<table>`) on the server only.
+
+The initial application is for **gym staff** managing daily operations at a single location. The member portal is deliberately deferred.
+
+### Prisma 8 conventions
+
+- The first line of `contract.prisma` is `// use prisma-8`.
+- `prisma.config.ts` uses the envelope form `definePrismaConfig({ orm: ormConfig({...}) })`; `DATABASE_URL` comes from `.env`.
+- IDs use `Uuid @id @onCreate(uuid(7))`; do not use `@default(uuid())`.
+- Money uses `Decimal(precision: 12, scale: 2)` (PostgreSQL `numeric(12,2)`). Prisma 8 returns decimal text, never JS numbers; never convert money to floating point.
+- Timestamps use `DateTime @default(now()) @onCreate(now())` and `temporal.UpdatedAt`.
+- Enums use `@@type("pg/text@1")` with explicit members (PostgreSQL `text` plus generated `CHECK` constraints).
+- Both sides of every relation are declared explicitly; deletion behavior is set with `onDelete`.
+- Partial indexes use `@@index(..., unique: true, where: sql\`...\`)`; data checks use `@@check(expression: sql\`...\`, name: "...")`.
+- Gym operations use the `Asia/Karachi` timezone; currency is PKR.
 
 ### Design principles
 
-1. Keep authentication users separate from gym members.
-2. Keep membership plans separate from individual memberships.
-3. Keep payments separate from memberships.
-4. Preserve historical records instead of overwriting them.
-5. Use relational tables and foreign keys.
-6. Use database transactions for financial and attendance operations.
-7. Store monetary values using decimal types, not floating-point numbers.
-8. Use timestamps consistently and interpret gym operations in the `Asia/Karachi` timezone.
-9. Use soft deactivation where historical records must remain available.
-10. Avoid implementing future-release modules in the MVP unnecessarily.
+1. Staff login (`User`) is separate from gym customers (`Member`).
+2. One member can have many memberships over time; plans are separate from memberships.
+3. Agreed membership price is stored on `Membership` so later plan-price changes do not rewrite history.
+4. Payments and refunds are preserved as financial history; balances are calculated, not stored.
+5. Member, payment, and attendance history is never cascade-deleted.
+6. One open attendance visit per member is enforced by a partial unique index.
+7. Keep the schema small and add future-release models when their features are built.
 
 ---
 
-# 2. Authentication and authorization
+## 2. Authentication and authorization
 
-## 2.1 User
+### User
 
-**Purpose:** Represents anyone who can log in to FitCore Gym.
+**Why it exists:** Staff login accounts. Staff are created by an authorized worker; there is no public signup.
 
-A user can be an owner, manager, receptionist, trainer or member.
+**Key fields:** `id`, `name`, `email` (unique), `passwordHash` (not null), `role`, `isActive`, `createdAt`, `updatedAt`.
 
-| Field         | Type       | Description                  |
-| ------------- | ---------- | ---------------------------- |
-| id            | String     | Primary key                  |
-| name          | String     | User's full name             |
-| email         | String     | Unique login email           |
-| emailVerified | DateTime?  | Email verification timestamp |
-| passwordHash  | String?    | Securely hashed password     |
-| image         | String?    | Profile image URL            |
-| status        | UserStatus | ACTIVE or DISABLED           |
-| createdAt     | DateTime   | Account creation time        |
-| updatedAt     | DateTime   | Last update time             |
+**Role enum:** `OWNER`, `MANAGER`, `RECEPTIONIST`, `TRAINER`.
 
-**Relationships:**
+**Design:**
 
-- Has many UserRoles.
-- Has many Auth.js Accounts.
-- Has many Auth.js Sessions (adapter compatibility; not used for initial JWT sessions).
-- May have one Member profile.
-- May create payments, expenses, enquiries and attendance records.
-- May create audit log entries.
-
-**Important:** Never store plain-text passwords.
-
-A member can exist without a User account. The User-to-Member relationship is optional.
-
-## 2.2 Account (Auth.js)
-
-**Purpose:** Stores linked authentication provider accounts.
-
-This is part of the Auth.js Prisma Adapter schema.
-
-| Field             | Type    | Description                   |
-| ----------------- | ------- | ----------------------------- |
-| id                | String  | Primary key                   |
-| userId            | String  | Related User                  |
-| type              | String  | Provider account type         |
-| provider          | String  | Provider name                 |
-| providerAccountId | String  | Provider's account identifier |
-| refresh_token     | String? | Refresh token                 |
-| access_token      | String? | Access token                  |
-| expires_at        | Int?    | Token expiry                  |
-| token_type        | String? | Token type                    |
-| scope             | String? | OAuth scopes                  |
-| id_token          | String? | Identity token                |
-| session_state     | String? | Provider session state        |
-
-**Constraints:**
-
-- Unique combination of provider and providerAccountId.
-- Delete linked accounts when their user is deleted, subject to account-retention policy.
-
-Initially, we may not use OAuth accounts, but this model keeps the application compatible with the standard Prisma Adapter.
-
-## 2.3 Session (Auth.js)
-
-**Purpose:** Standard Auth.js adapter session model.
-
-| Field        | Type     | Description          |
-| ------------ | -------- | -------------------- |
-| id           | String   | Primary key          |
-| sessionToken | String   | Unique session token |
-| userId       | String   | Related User         |
-| expires      | DateTime | Expiry timestamp     |
-
-**Initial implementation:** Auth.js JWT session strategy. The Session model is retained for adapter compatibility and possible future authentication changes; it will not be the active session store for Credentials authentication.
-
-## 2.4 VerificationToken (Auth.js)
-
-**Purpose:** Stores verification tokens for Auth.js email-based authentication flows.
-
-| Field      | Type     | Description         |
-| ---------- | -------- | ------------------- |
-| identifier | String   | Email or identifier |
-| token      | String   | Verification token  |
-| expires    | DateTime | Expiry timestamp    |
-
-**Constraint:** Unique combination of identifier and token.
-
-## 2.5 PasswordResetToken
-
-**Purpose:** Handles our custom email/password reset workflow.
-
-| Field     | Type      | Description             |
-| --------- | --------- | ----------------------- |
-| id        | String    | Primary key             |
-| userId    | String    | Related User            |
-| tokenHash | String    | Hashed reset token      |
-| expiresAt | DateTime  | Token expiry            |
-| usedAt    | DateTime? | When the token was used |
-| createdAt | DateTime  | Creation timestamp      |
-
-A reset token must be single-use and expire after a short period.
-
-## 2.6 Role
-
-**Purpose:** Defines the roles available in the application.
-
-| Field       | Type     | Description        |
-| ----------- | -------- | ------------------ |
-| id          | String   | Primary key        |
-| name        | String   | Unique role name   |
-| description | String?  | Role description   |
-| createdAt   | DateTime | Creation timestamp |
-| updatedAt   | DateTime | Last update        |
-
-Initial roles:
-
-- OWNER
-- MANAGER
-- RECEPTIONIST
-- TRAINER
-- MEMBER
-
-## 2.7 Permission
-
-**Purpose:** Defines individual actions that users may perform.
-
-| Field       | Type    | Description                  |
-| ----------- | ------- | ---------------------------- |
-| id          | String  | Primary key                  |
-| key         | String  | Unique permission identifier |
-| description | String? | Permission description       |
-
-Example permission keys:
-
-- `members.view`
-- `members.create`
-- `members.update`
-- `members.deactivate`
-- `members.view_financials`
-- `memberships.view`
-- `memberships.create`
-- `memberships.renew`
-- `payments.view`
-- `payments.create`
-- `payments.refund`
-- `attendance.view`
-- `attendance.check_in`
-- `attendance.correct`
-- `expenses.view`
-- `expenses.create`
-- `reports.view`
-- `settings.manage`
-- `staff.manage`
-
-## 2.8 UserRole
-
-**Purpose:** Assigns roles to users.
-
-| Field      | Type     | Description          |
-| ---------- | -------- | -------------------- |
-| userId     | String   | Related User         |
-| roleId     | String   | Related Role         |
-| assignedAt | DateTime | Assignment timestamp |
-
-**Constraint:** Unique combination of userId and roleId.
-
-This allows a user to have more than one role if a future business requirement needs it.
-
-## 2.9 RolePermission
-
-**Purpose:** Assigns permissions to roles.
-
-| Field        | Type   | Description        |
-| ------------ | ------ | ------------------ |
-| roleId       | String | Related Role       |
-| permissionId | String | Related Permission |
-
-**Constraint:** Unique combination of roleId and permissionId.
-
-Initial role permissions will be predefined and seeded into the database. Custom permission management is not part of the MVP.
+- Auth.js Credentials provider + JWT sessions. Passwords are hashed; plaintext passwords are never stored.
+- Permissions are derived from the fixed `Role` enum in server-side authorization code. There are no `Role`, `Permission`, `UserRole`, or `RolePermission` tables.
+- There is no Auth.js adapter and therefore no `Account`, `Session`, or `VerificationToken` models.
+- Password reset and email verification are postponed to a later release; v1 has no email-delivery or token infrastructure. Staff accounts are created by an owner/manager and passwords can be reset administratively.
+- Disabled staff (`isActive = false`) are rejected during login and authorization checks.
+- `Member.userId` is an optional one-to-one link reserved for a future member portal. A member can exist without a login account.
 
 ---
 
-# 3. Member management
+## 3. Core models
 
-## 3.1 Member
+### Member
 
-**Purpose:** Stores gym customer information.
+**Why it exists:** Stores gym customer information and history. A `Member` is a business record, not a login.
 
-A Member is a business entity, not an authentication account.
+**Key fields:** `id`, `memberCode` (unique), `userId` (optional unique), `firstName`, `lastName`, `email`, `phone`, `dateOfBirth`, `gender`, `photoUrl`, `address`, `emergencyContactName`, `emergencyContactPhone`, `status`, `notes`, timestamps.
 
-| Field                 | Type         | Description                         |
-| --------------------- | ------------ | ----------------------------------- |
-| id                    | String       | Primary key                         |
-| memberCode            | String       | Unique gym membership/customer code |
-| userId                | String?      | Optional linked login account       |
-| firstName             | String       | First name                          |
-| lastName              | String?      | Last name                           |
-| email                 | String?      | Contact email                       |
-| phone                 | String       | Contact number                      |
-| dateOfBirth           | DateTime?    | Date of birth                       |
-| gender                | Gender?      | Optional gender                     |
-| photoUrl              | String?      | Profile photo                       |
-| address               | String?      | Residential address                 |
-| emergencyContactName  | String?      | Emergency contact name              |
-| emergencyContactPhone | String?      | Emergency contact number            |
-| status                | MemberStatus | Member status                       |
-| notes                 | String?      | Internal notes                      |
-| createdAt             | DateTime     | Creation timestamp                  |
-| updatedAt             | DateTime     | Last update                         |
+**Status enum:** `ACTIVE`, `INACTIVE`, `BLOCKED`.
 
-**Relationships:**
+**Relationships & indexes:** Optional one-to-one `User` (`onDelete: SetNull`), one-to-many `Membership` and `Attendance`, optional conversion source `Enquiry`. Indexes on `phone`, `email`, and `status`. Phone/email are not globally unique because family members may share contact details.
 
-- Optional one-to-one User.
-- Has many Memberships.
-- Has many Payments through Memberships.
-- Has many Attendance records.
-- May be connected to an Enquiry.
+A member's membership expiry does not automatically change the member's own status.
 
-**Member statuses:**
+### MembershipPlan
 
-- ACTIVE
-- INACTIVE
-- BLOCKED
+**Why it exists:** Reusable membership packages with standard duration and price.
 
-An expired membership does not automatically mean the member account itself should become inactive.
+**Key fields:** `id`, `name` (unique), `description`, `durationValue`, `durationUnit`, `price`, `isActive`, timestamps.
 
----
+**Enums:** `DurationUnit` = `DAY`, `WEEK`, `MONTH`, `YEAR`.
 
-# 4. Membership management
+**Checks:** `durationValue > 0`, `price >= 0`. Existing memberships are unaffected by later plan edits.
 
-## 4.1 MembershipPlan
+### Membership
 
-**Purpose:** Stores reusable membership packages offered by the gym.
+**Why it exists:** A specific membership purchased by a member, including its historical price and dates.
 
-| Field         | Type          | Description                   |
-| ------------- | ------------- | ----------------------------- |
-| id            | String        | Primary key                   |
-| name          | String        | Plan name                     |
-| description   | String?       | Plan description              |
-| durationValue | Int           | Duration quantity             |
-| durationUnit  | DurationUnit  | DAY, WEEK, MONTH or YEAR      |
-| price         | Decimal(12,2) | Default plan price            |
-| isActive      | Boolean       | Whether the plan is available |
-| createdAt     | DateTime      | Creation timestamp            |
-| updatedAt     | DateTime      | Last update                   |
+**Key fields:** `id`, `memberId`, `planId`, `agreedPrice`, `startDate`, `endDate`, `status`, `notes`, `createdById`, timestamps.
 
-Example plans:
+**Status enum:** `ACTIVE`, `FROZEN`, `CANCELLED`. Expiry is derived from `endDate` rather than stored as a status.
 
-| Plan        | Duration  |      Price |
-| ----------- | --------- | ---------: |
-| Monthly     | 1 month   |  PKR 5,000 |
-| Quarterly   | 3 months  | PKR 13,000 |
-| Half-yearly | 6 months  | PKR 24,000 |
-| Yearly      | 12 months | PKR 42,000 |
+**Relationships & indexes:** Belongs to `Member`, `MembershipPlan`, and creating `User` (`onDelete: Restrict` throughout). Has many `MembershipFreeze` and `Payment` records. Indexes on `memberId` and `(status, endDate)`; foreign-key indexes are generated for `planId` and `createdById`.
 
-These prices are illustrative.
+**Checks:** `agreedPrice >= 0`, `endDate > startDate`. Renewals create a new membership; they never overwrite the previous one.
 
-## 4.2 Membership
+### MembershipFreeze
 
-**Purpose:** Represents a particular membership purchased by a member.
+**Why it exists:** Preserves freeze periods for a membership (PRD FR-MSHIP-07) and supports expiry extension and history.
 
-| Field       | Type             | Description                    |
-| ----------- | ---------------- | ------------------------------ |
-| id          | String           | Primary key                    |
-| memberId    | String           | Related Member                 |
-| planId      | String           | Related MembershipPlan         |
-| agreedPrice | Decimal(12,2)    | Actual agreed membership price |
-| startDate   | DateTime         | Membership start               |
-| endDate     | DateTime         | Membership end                 |
-| status      | MembershipStatus | Membership lifecycle status    |
-| notes       | String?          | Internal notes                 |
-| createdById | String           | User who assigned membership   |
-| createdAt   | DateTime         | Creation timestamp             |
-| updatedAt   | DateTime         | Last update                    |
+**Key fields:** `id`, `membershipId`, `startDate`, `endDate`, `reason`, `createdById`, timestamps.
 
-**Important rules:**
+**Relationships & checks:** Belongs to `Membership` and creating `User` (`onDelete: Restrict`). Index on `membershipId`. Check enforces `endDate IS NULL OR endDate >= startDate`.
 
-- A membership stores its own agreed price.
-- Changing a plan's price must not change existing memberships.
-- Renewals create new membership records.
-- Payment records are connected to individual memberships.
-- Membership expiry is determined by its end date.
-- An expired membership should remain in history.
+### Payment
 
-Initial lifecycle statuses:
+**Why it exists:** Records money received against a membership, including partial payments.
 
-- ACTIVE
-- FROZEN
-- CANCELLED
+**Key fields:** `id`, `membershipId`, `amount`, `method`, `reference`, `status`, `receivedAt`, `recordedById`, `idempotencyKey` (unique), `notes`, `createdAt`.
 
-The effective expired state is determined by comparing the end date with the current date. We can materialize an EXPIRED status later if operational reporting requires it.
+**Enums:** `PaymentMethod` = `CASH`, `BANK_TRANSFER`, `JAZZCASH`, `EASYPAISA`; `PaymentStatus` = `COMPLETED`, `VOIDED`.
 
-## 4.3 MembershipFreeze
+**Relationships & indexes:** Belongs to `Membership` and recording `User` (`onDelete: Restrict`). Has many `PaymentRefund` records. Indexes on `membershipId` and `receivedAt`.
 
-**Purpose:** Records membership freeze periods.
+**Checks:** `amount > 0`. Idempotency keys prevent duplicate submissions.
 
-| Field        | Type      | Description             |
-| ------------ | --------- | ----------------------- |
-| id           | String    | Primary key             |
-| membershipId | String    | Related Membership      |
-| startDate    | DateTime  | Freeze start            |
-| endDate      | DateTime? | Planned or actual end   |
-| reason       | String?   | Freeze reason           |
-| createdById  | String    | User who created freeze |
-| createdAt    | DateTime  | Creation timestamp      |
-| updatedAt    | DateTime  | Last update             |
+### PaymentRefund
 
-A membership may have multiple historical freeze records.
+**Why it exists:** Records refunds without modifying or deleting the original payment (PRD FR-PAY-08/10).
 
-The exact policy for extending the membership expiry date must be implemented in business logic and finalized before coding.
+**Key fields:** `id`, `paymentId`, `amount`, `reason`, `refundedAt`, `recordedById`, `createdAt`.
+
+**Relationships & checks:** Belongs to `Payment` and recording `User` (`onDelete: Restrict`). Index on `paymentId`. Check enforces `amount > 0`. Service logic must reject refunds that exceed the payment's remaining refundable amount.
+
+### Attendance
+
+**Why it exists:** Records manual member check-ins and visit history.
+
+**Key fields:** `id`, `memberId`, `checkInAt`, `checkOutAt` (nullable for future checkout support), `checkInById`, `notes`, `createdAt`.
+
+**Relationships & indexes:** Belongs to `Member` and check-in `User` (`onDelete: Restrict`). Indexes on `memberId` and `checkInAt`.
+
+**Constraints:** A partial unique index prevents more than one open visit per member:
+
+```prisma
+@@index([memberId], unique: true, where: sql`"checkOutAt" IS NULL`, name: "Attendance_open_visit_unique")
+```
+
+A check enforces `checkOutAt IS NULL OR checkOutAt >= checkInAt`. Eligibility rules (active, non-expired, non-frozen, non-cancelled, non-blocked) are enforced in service code and under concurrency.
+
+### Enquiry
+
+**Why it exists:** Stores public website enquiries, free-trial requests, and manually entered leads through conversion.
+
+**Key fields:** `id`, `kind`, `name`, `email`, `phone`, `source`, `status`, `interest`, `message`, `preferredTime`, `followUpAt`, `notes`, `convertedMemberId` (unique), timestamps.
+
+**Enums:**
+
+- `EnquiryKind`: `ENQUIRY`, `FREE_TRIAL`
+- `EnquirySource`: `WEBSITE`, `WALK_IN`, `PHONE`, `WHATSAPP`, `SOCIAL_MEDIA`, `REFERRAL`, `OTHER`
+- `EnquiryStatus`: `NEW`, `CONTACTED`, `INTERESTED`, `CONVERTED`, `LOST`
+
+**Relationships & indexes:** Optional one-to-one link to the resulting `Member` (`onDelete: SetNull`); the unique constraint prevents one member being claimed by multiple enquiries. Indexes on `status`, `source`, `followUpAt`, and `createdAt`.
+
+`message` holds the customer's original message; `notes` holds staff follow-up notes; `followUpAt` is the next follow-up date. The original enquiry remains after conversion.
+
+### Expense
+
+**Why it exists:** Basic business expense tracking (not a full accounting ledger).
+
+**Key fields:** `id`, `title`, `description`, `category`, `amount`, `expenseDate`, `recordedById`, timestamps.
+
+**Category enum:** `RENT`, `UTILITIES`, `EQUIPMENT`, `MAINTENANCE`, `SALARIES`, `MARKETING`, `OTHER`.
+
+**Relationships & indexes:** Belongs to recording `User` (`onDelete: Restrict`). Indexes on `expenseDate` and `category`. Check enforces `amount > 0`.
+
+### AuditLog
+
+**Why it exists:** Records important staff actions, including financial changes, permission changes, and attendance corrections (PRD FR-SET-02/03).
+
+**Key fields:** `id`, `userId`, `action`, `entityType`, `entityId`, `metadata`, `createdAt`.
+
+**Relationships & indexes:** Optional `User` (`onDelete: SetNull`), which preserves the log if a user record is removed. Indexes on `userId`, `(entityType, entityId)`, and `createdAt`. Audit records are append-only and must not be casually edited or deleted.
 
 ---
 
-# 5. Payment management
+## 4. Relationships
 
-## 5.1 Payment
+```text
+User ──< Membership (createdBy)
+User ──< MembershipFreeze (createdBy)
+User ──< Payment (recordedBy)
+User ──< PaymentRefund (recordedBy)
+User ──< Attendance (checkInBy)
+User ──< Expense (recordedBy)
+User ──< AuditLog
+User ──0..1 Member (optional future portal link)
 
-**Purpose:** Records money received against a membership.
-
-| Field          | Type          | Description                  |
-| -------------- | ------------- | ---------------------------- |
-| id             | String        | Primary key                  |
-| membershipId   | String        | Related Membership           |
-| amount         | Decimal(12,2) | Amount received              |
-| method         | PaymentMethod | Payment method               |
-| reference      | String?       | Transaction/reference number |
-| status         | PaymentStatus | Payment record status        |
-| receivedAt     | DateTime      | Payment date and time        |
-| recordedById   | String        | User recording payment       |
-| idempotencyKey | String?       | Duplicate-request protection |
-| notes          | String?       | Additional information       |
-| createdAt      | DateTime      | Creation timestamp           |
-
-**Payment methods:**
-
-- CASH
-- BANK_TRANSFER
-- JAZZCASH
-- EASYPAISA
-- OTHER
-
-**Payment statuses:**
-
-- COMPLETED
-- VOIDED
-
-Only completed payments count toward collected payments.
-
-## 5.2 PaymentRefund
-
-**Purpose:** Records refunds against previously received payments.
-
-| Field        | Type          | Description           |
-| ------------ | ------------- | --------------------- |
-| id           | String        | Primary key           |
-| paymentId    | String        | Related Payment       |
-| amount       | Decimal(12,2) | Refund amount         |
-| reason       | String        | Refund reason         |
-| refundedAt   | DateTime      | Refund date           |
-| recordedById | String        | User recording refund |
-| createdAt    | DateTime      | Creation timestamp    |
-
-A refund must not exceed the remaining refundable amount of its payment.
-
-Refunds are separate historical records rather than edits to the original payment amount.
-
-## Payment calculation rules
-
-Example:
-
-- Membership agreed price: PKR 5,000
-- First payment: PKR 3,000
-- Second payment: PKR 1,000
-- Total collected: PKR 4,000
-- Outstanding balance: PKR 1,000
-
-Formula:
-
-`Outstanding balance = Agreed price - Completed payments + Refunds`
-
-Refunds increase the outstanding amount again when they are applied against a membership.
-
-Do not store a manually editable outstanding balance as the source of truth. Calculate it from the financial records.
-
-Voided payments and refunds must be handled consistently in reports.
+Member ──< Membership
+MembershipPlan ──< Membership
+Membership ──< MembershipFreeze
+Membership ──< Payment
+Payment ──< PaymentRefund
+Member ──< Attendance
+Enquiry ──0..1 Member (convertedMember)
+```
 
 ---
 
-# 6. Attendance management
+## 5. Financial and deletion rules
 
-## 6.1 Attendance
-
-**Purpose:** Records member visits to the gym.
-
-| Field        | Type             | Description                 |
-| ------------ | ---------------- | --------------------------- |
-| id           | String           | Primary key                 |
-| memberId     | String           | Related Member              |
-| checkInAt    | DateTime         | Check-in timestamp          |
-| checkOutAt   | DateTime?        | Check-out timestamp         |
-| checkInById  | String           | User who recorded check-in  |
-| checkOutById | String?          | User who recorded check-out |
-| source       | AttendanceSource | MANUAL or QR                |
-| notes        | String?          | Attendance notes            |
-| createdAt    | DateTime         | Creation timestamp          |
-
-**Business rules:**
-
-- Only eligible members can check in.
-- Expired, frozen, cancelled or blocked members cannot check in.
-- A member cannot have multiple open visits simultaneously.
-- A completed visit can be followed by another visit on the same day.
-- Staff can correct attendance records with appropriate permission.
-
-For PostgreSQL, use a partial unique index on memberId for rows where checkOutAt is null. This prevents multiple simultaneous open visits, even under concurrent requests.
-
-The index can be added through a custom SQL migration because Prisma's schema language does not express this partial-index condition directly.
+- Outstanding balance is calculated server-side: `agreedPrice - completed payments + refunds` (voided payments excluded). Do not store a manually editable balance.
+- Payment, refund, membership, and attendance mutations that span tables run in a transaction.
+- Use decimal-safe arithmetic or SQL aggregates; never convert `Decimal` values to JS floats.
+- Avoid hard deletes for members, memberships, payments, refunds, expenses, enquiries, and audit logs. Deactivate/archive instead.
+- `onDelete: Restrict` protects historical business relationships; no business history is cascade-deleted. Optional links (`Member.user`, `Enquiry.convertedMember`, `AuditLog.user`) set null.
+- Validate all amounts and dates on the server; database checks are the final safety net.
 
 ---
 
-# 7. Enquiry and lead management
+## 6. Deliberately postponed
 
-## 7.1 Enquiry
-
-**Purpose:** Stores people interested in joining the gym.
-
-| Field             | Type          | Description                    |
-| ----------------- | ------------- | ------------------------------ |
-| id                | String        | Primary key                    |
-| name              | String        | Person's name                  |
-| email             | String?       | Contact email                  |
-| phone             | String        | Contact number                 |
-| source            | EnquirySource | Where enquiry originated       |
-| status            | EnquiryStatus | Current enquiry status         |
-| message           | String?       | Initial message                |
-| assignedToId      | String?       | Responsible staff member       |
-| convertedMemberId | String?       | Resulting Member, if converted |
-| createdAt         | DateTime      | Creation timestamp             |
-| updatedAt         | DateTime      | Last update                    |
-
-**Enquiry sources:**
-
-- WEBSITE
-- WALK_IN
-- PHONE
-- WHATSAPP
-- SOCIAL_MEDIA
-- REFERRAL
-- OTHER
-
-**Enquiry statuses:**
-
-- NEW
-- CONTACTED
-- INTERESTED
-- CONVERTED
-- LOST
-
-## 7.2 FollowUp
-
-**Purpose:** Stores follow-up activities related to enquiries.
-
-| Field        | Type      | Description          |
-| ------------ | --------- | -------------------- |
-| id           | String    | Primary key          |
-| enquiryId    | String    | Related Enquiry      |
-| assignedToId | String    | Responsible user     |
-| scheduledAt  | DateTime? | Planned follow-up    |
-| completedAt  | DateTime? | Completion timestamp |
-| notes        | String?   | Follow-up notes      |
-| createdAt    | DateTime  | Creation timestamp   |
-
-An enquiry can have multiple follow-up records.
+| Model / feature | Decision | Reason |
+| --- | --- | --- |
+| `Account`, `Session`, `VerificationToken` | Removed | Credentials + JWT needs no Auth.js adapter; no OAuth in v1. |
+| `PasswordResetToken`, password reset, email verification | Postponed | Not needed for staff-only v1; avoids email delivery and token infrastructure. Add with the later self-service account update. |
+| `Role`, `Permission`, `UserRole`, `RolePermission` | Removed | Replaced by the fixed `Role` enum and permissions in server code. |
+| `FollowUp` | Folded into `Enquiry` | Initial version keeps next follow-up date and staff notes on the enquiry; a full timeline can be added later. |
+| `Notification` | Postponed | Dashboard expiry/enquiry lists cover initial staff needs; in-app/email delivery can be added with the notification feature. |
+| `GymSetting` | Postponed | Single location, fixed PKR currency and `Asia/Karachi` timezone; public content lives in site content until settings are configurable. |
+| Member portal and `MEMBER` role | Postponed | Initial release is staff-only; `Member.userId` is kept ready for future login linking. |
+| Trainer profiles/assignments, classes/bookings, QR attendance, payroll, inventory, multi-branch | Postponed | Release 2/3 scope. |
 
 ---
 
-# 8. Expense management
+## 7. Prisma 8 workflow and current status
 
-## 8.1 Expense
+The simplified 11-model contract is emitted (`contract.json` and `contract.d.ts` are current) and type-checks. The migration has been planned and applied:
 
-**Purpose:** Records basic gym operating expenses.
+- `migrations/app/20261217T0649_baseline` — baseline of the initial 22-table schema.
+- `migrations/app/20261217T0650_simplify_schema` — simplification to 11 models.
 
-| Field         | Type            | Description            |
-| ------------- | --------------- | ---------------------- |
-| id            | String          | Primary key            |
-| title         | String          | Expense title          |
-| description   | String?         | Details                |
-| category      | ExpenseCategory | Expense category       |
-| amount        | Decimal(12,2)   | Expense amount         |
-| paymentMethod | PaymentMethod   | Payment method         |
-| expenseDate   | DateTime        | Expense date           |
-| recordedById  | String          | User who recorded it   |
-| receiptUrl    | String?         | Optional receipt image |
-| createdAt     | DateTime        | Creation timestamp     |
-| updatedAt     | DateTime        | Last update            |
+`pnpm prisma db verify` passes against the Neon database and `pnpm prisma migration status` reports up to date. No database reset or `db update` was used.
 
-Initial expense categories:
+For future contract changes:
 
-- RENT
-- UTILITIES
-- EQUIPMENT
-- MAINTENANCE
-- SALARIES
-- CLEANING
-- MARKETING
-- OTHER
+```bash
+pnpm prisma contract emit
+pnpm prisma migration plan --name <slug>
+pnpm prisma db migrate
+pnpm prisma db verify
+```
 
-This is basic expense tracking, not a complete accounting system.
-
----
-
-# 9. Notifications
-
-## 9.1 Notification
-
-**Purpose:** Stores in-app notifications for users.
-
-| Field     | Type             | Description           |
-| --------- | ---------------- | --------------------- |
-| id        | String           | Primary key           |
-| userId    | String           | Recipient User        |
-| title     | String           | Notification title    |
-| message   | String           | Notification message  |
-| type      | NotificationType | Notification category |
-| isRead    | Boolean          | Read status           |
-| readAt    | DateTime?        | Read timestamp        |
-| createdAt | DateTime         | Creation timestamp    |
-
-Initial notification types:
-
-- MEMBERSHIP_EXPIRING
-- MEMBERSHIP_EXPIRED
-- PAYMENT_RECEIVED
-- PAYMENT_REFUNDED
-- GENERAL
-
-Email delivery can be handled separately through the email service. Delivery tracking and retry queues can be introduced when needed.
-
----
-
-# 10. Settings and audit logs
-
-## 10.1 GymSetting
-
-**Purpose:** Stores configurable gym settings.
-
-| Field       | Type     | Description              |
-| ----------- | -------- | ------------------------ |
-| id          | String   | Primary key              |
-| key         | String   | Unique setting key       |
-| value       | Json     | Setting value            |
-| updatedById | String?  | User who last updated it |
-| updatedAt   | DateTime | Last update              |
-
-Examples:
-
-- Gym name
-- Contact information
-- Address
-- Currency
-- Timezone
-- Membership reminder settings
-
-For this application, the initial currency is PKR and the timezone is Asia/Karachi.
-
-## 10.2 AuditLog
-
-**Purpose:** Records important system actions.
-
-| Field      | Type     | Description                   |
-| ---------- | -------- | ----------------------------- |
-| id         | String   | Primary key                   |
-| userId     | String?  | User who performed the action |
-| action     | String   | Action performed              |
-| entityType | String   | Affected entity               |
-| entityId   | String?  | Affected record ID            |
-| metadata   | Json?    | Relevant change details       |
-| ipAddress  | String?  | Request IP, when appropriate  |
-| createdAt  | DateTime | Event timestamp               |
-
-Examples:
-
-- Member created
-- Membership assigned
-- Membership cancelled
-- Payment recorded
-- Payment refunded
-- Attendance corrected
-- Staff account disabled
-- Permission changed
-
-Audit records should not be casually deleted or modified.
-
----
-
-# 11. Future-release entities
-
-These are not required for the MVP. Add them when their features are actually implemented.
-
-| Entity               | Purpose                               | Release   |
-| -------------------- | ------------------------------------- | --------- |
-| TrainerProfile       | Trainer-specific information          | Release 2 |
-| MemberTrainer        | Trainer/member assignments            | Release 2 |
-| Class                | Group fitness classes                 | Release 2 |
-| ClassSchedule        | Class dates and times                 | Release 2 |
-| ClassBooking         | Member class bookings                 | Release 2 |
-| ClassAttendance      | Attendance at group classes           | Release 2 |
-| Announcement         | Gym-wide member announcements         | Release 2 |
-| NotificationDelivery | Email/WhatsApp delivery tracking      | Release 2 |
-| WebhookEvent         | External integration event processing | Release 2 |
-| Payroll              | Staff salary management               | Release 3 |
-| InventoryItem        | Gym inventory                         | Release 3 |
-| WorkoutPlan          | Member workout plans                  | Release 3 |
-| FitnessProgress      | Member progress tracking              | Release 3 |
-| Branch               | Multiple gym locations                | Release 3 |
-
----
-
-# 12. Entity relationships
-
-The main relationships are:
-
-- User → UserRole → Role
-- Role → RolePermission → Permission
-- User → Account
-- User → Session
-- User → Member (optional one-to-one)
-- Member → Membership (one-to-many)
-- MembershipPlan → Membership (one-to-many)
-- Membership → MembershipFreeze (one-to-many)
-- Membership → Payment (one-to-many)
-- Payment → PaymentRefund (one-to-many)
-- Member → Attendance (one-to-many)
-- Enquiry → FollowUp (one-to-many)
-- Enquiry → Member (optional conversion relationship)
-- User → Notification (one-to-many)
-- User → AuditLog (one-to-many)
-
----
-
-# 13. Important database constraints and indexes
-
-## Unique constraints
-
-- User.email
-- Role.name
-- Permission.key
-- UserRole(userId, roleId)
-- RolePermission(roleId, permissionId)
-- Member.memberCode
-- MembershipPlan.name, if plan names must be unique
-- Account(provider, providerAccountId)
-- Session.sessionToken
-- GymSetting.key
-
-## Useful indexes
-
-- Member.phone
-- Member.status
-- Membership.memberId
-- Membership.endDate
-- Membership.status
-- Payment.membershipId
-- Payment.receivedAt
-- Attendance.memberId
-- Attendance.checkInAt
-- Enquiry.status
-- Enquiry.source
-- FollowUp.scheduledAt
-- Expense.expenseDate
-- Notification(userId, isRead)
-- AuditLog(entityType, entityId)
-- AuditLog.createdAt
-
-Do not make phone numbers globally unique without confirming that the gym requires it. Family members may share contact numbers.
-
-## Financial integrity
-
-- Use PostgreSQL Decimal columns for money.
-- Never use JavaScript floating-point arithmetic as the financial source of truth.
-- Validate payment amounts on the server.
-- Use transactions for payments, refunds and membership operations.
-- Prevent over-refunding.
-- Protect payment creation from duplicate requests using idempotency keys.
-- Keep original payment records and refund history.
-
-## Deletion policy
-
-- Do not cascade-delete financial history when deleting a member.
-- Prefer deactivation or archival over destructive deletion.
-- Preserve audit logs.
-- Auth.js Account and Session records can follow the adapter's user-deletion behavior, subject to our retention requirements.
-- Apply explicit deletion policies to business records.
-
----
-
-# 14. Important decisions to finalize before Prisma implementation
-
-The following business rules still need explicit decisions:
-
-1. Can one member have multiple simultaneous active memberships?
-2. Does membership renewal start immediately or after the current membership expires?
-3. Does freezing extend the membership end date automatically?
-4. Can a member check in when an outstanding balance exists?
-5. Can staff record an overpayment?
-6. Should refunds require owner approval?
-7. Can a member's email address be shared with another member?
-8. Should members be allowed to update their own contact details?
-9. Can a disabled staff user retain an existing active session?
-10. What is the exact policy for membership cancellation and partial refunds?
-
-These should be settled before implementing the corresponding business logic.
-
----
-
-# 15. Recommended implementation order
-
-1. User, Role, Permission, UserRole, RolePermission
-2. Auth.js models and password reset
-3. Member
-4. MembershipPlan and Membership
-5. MembershipFreeze
-6. Payment and PaymentRefund
-7. Attendance
-8. Enquiry and FollowUp
-9. Expense
-10. Notification
-11. GymSetting and AuditLog
-
-After the models are finalized, create the Prisma schema, validate relations, generate migrations and build the ER diagram.
-
-**This is the proposed MVP database design for FitCore Gym. It is not yet the final Prisma implementation.**
+Use `pnpm prisma contract emit` (or `pnpm contract:emit`) after contract edits. Never edit emitted files by hand, and never reset/drop a database to resolve drift. Data backfills/conversions belong in `migration.ts` via `dataTransform`, not in `rawSql` inserts/updates/deletes. Use `db update` only for local/disposable databases, never on production/Neon.

@@ -23,7 +23,7 @@ const eslintConfig = defineConfig([
                 "This file belongs to a module's internals. Call the module's service, or keep HTTP concerns in app/.",
             },
             {
-              group: ["@/modules/*"],
+              regex: "^@/modules/[^/]+$",
               message:
                 "Import the public file explicitly (e.g. @/modules/enquiries/enquiry.service) instead of a barrel.",
             },
@@ -39,6 +39,13 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated Prisma artifacts and installed tool skills:
+    "src/prisma/contract.d.ts",
+    "migrations/**",
+    ".agents/**",
+    ".claude/**",
+    ".cursor/**",
+    ".devin/**",
   ]),
 ]);
 

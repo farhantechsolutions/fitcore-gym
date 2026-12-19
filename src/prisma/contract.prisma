@@ -1,0 +1,348 @@
+// use prisma-8
+
+// ─────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────
+
+enum Role {
+  @@type("pg/text@1")
+  OWNER        = "OWNER"
+  MANAGER      = "MANAGER"
+  RECEPTIONIST = "RECEPTIONIST"
+  TRAINER      = "TRAINER"
+}
+
+enum Gender {
+  @@type("pg/text@1")
+  MALE   = "MALE"
+  FEMALE = "FEMALE"
+  OTHER  = "OTHER"
+}
+
+enum MemberStatus {
+  @@type("pg/text@1")
+  ACTIVE   = "ACTIVE"
+  INACTIVE = "INACTIVE"
+  BLOCKED  = "BLOCKED"
+}
+
+enum DurationUnit {
+  @@type("pg/text@1")
+  DAY   = "DAY"
+  WEEK  = "WEEK"
+  MONTH = "MONTH"
+  YEAR  = "YEAR"
+}
+
+enum MembershipStatus {
+  @@type("pg/text@1")
+  ACTIVE    = "ACTIVE"
+  FROZEN    = "FROZEN"
+  CANCELLED = "CANCELLED"
+}
+
+enum PaymentMethod {
+  @@type("pg/text@1")
+  CASH          = "CASH"
+  BANK_TRANSFER = "BANK_TRANSFER"
+  JAZZCASH      = "JAZZCASH"
+  EASYPAISA     = "EASYPAISA"
+}
+
+enum PaymentStatus {
+  @@type("pg/text@1")
+  COMPLETED = "COMPLETED"
+  VOIDED    = "VOIDED"
+}
+
+enum EnquiryKind {
+  @@type("pg/text@1")
+  ENQUIRY    = "ENQUIRY"
+  FREE_TRIAL = "FREE_TRIAL"
+}
+
+enum EnquirySource {
+  @@type("pg/text@1")
+  WEBSITE      = "WEBSITE"
+  WALK_IN      = "WALK_IN"
+  PHONE        = "PHONE"
+  WHATSAPP     = "WHATSAPP"
+  SOCIAL_MEDIA = "SOCIAL_MEDIA"
+  REFERRAL     = "REFERRAL"
+  OTHER        = "OTHER"
+}
+
+enum EnquiryStatus {
+  @@type("pg/text@1")
+  NEW        = "NEW"
+  CONTACTED  = "CONTACTED"
+  INTERESTED = "INTERESTED"
+  CONVERTED  = "CONVERTED"
+  LOST       = "LOST"
+}
+
+enum ExpenseCategory {
+  @@type("pg/text@1")
+  RENT        = "RENT"
+  UTILITIES   = "UTILITIES"
+  EQUIPMENT   = "EQUIPMENT"
+  MAINTENANCE = "MAINTENANCE"
+  SALARIES    = "SALARIES"
+  MARKETING   = "MARKETING"
+  OTHER       = "OTHER"
+}
+
+// ─────────────────────────────────────────────────────────────
+// Authentication (staff accounts, Auth.js Credentials + JWT)
+// ─────────────────────────────────────────────────────────────
+
+model User {
+  id           Uuid     @id @onCreate(uuid(7))
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  member                   Member?
+  membershipsCreated       Membership[]
+  membershipFreezesCreated MembershipFreeze[]
+  paymentsRecorded         Payment[]
+  refundsRecorded          PaymentRefund[]
+  attendancesRecorded      Attendance[]
+  expensesRecorded         Expense[]
+  auditLogs                AuditLog[]
+}
+
+// ─────────────────────────────────────────────────────────────
+// Member management
+// ─────────────────────────────────────────────────────────────
+
+model Member {
+  id                    Uuid         @id @onCreate(uuid(7))
+  memberCode            String       @unique
+  userId                Uuid?        @unique
+  firstName             String
+  lastName              String?
+  email                 String?
+  phone                 String
+  dateOfBirth           DateTime?
+  gender                Gender?
+  photoUrl              String?
+  address               String?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  status                MemberStatus @default(ACTIVE)
+  notes                 String?
+  createdAt             DateTime     @default(now()) @onCreate(now())
+  updatedAt             temporal.UpdatedAt
+
+  user                 User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  memberships          Membership[]
+  attendances          Attendance[]
+  convertedFromEnquiry Enquiry?
+
+  @@index([phone])
+  @@index([email])
+  @@index([status])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Membership management
+// ─────────────────────────────────────────────────────────────
+
+model MembershipPlan {
+  id            Uuid         @id @onCreate(uuid(7))
+  name          String       @unique
+  description   String?
+  durationValue Int
+  durationUnit  DurationUnit
+  price         Decimal(precision: 12, scale: 2)
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+
+  memberships Membership[]
+
+  @@check(expression: sql`"durationValue" > 0`, name: "MembershipPlan_duration_positive")
+  @@check(expression: sql`"price" >= 0`, name: "MembershipPlan_price_nonnegative")
+}
+
+model Membership {
+  id          Uuid             @id @onCreate(uuid(7))
+  memberId    Uuid
+  planId      Uuid
+  agreedPrice Decimal(precision: 12, scale: 2)
+  startDate   DateTime
+  endDate     DateTime
+  status      MembershipStatus @default(ACTIVE)
+  notes       String?
+  createdById Uuid
+  createdAt   DateTime         @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  member    Member             @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  plan      MembershipPlan     @relation(fields: [planId], references: [id], onDelete: Restrict)
+  createdBy User               @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  freezes   MembershipFreeze[]
+  payments  Payment[]
+
+  @@index([memberId])
+  @@index([status, endDate])
+  @@check(expression: sql`"agreedPrice" >= 0`, name: "Membership_agreed_price_nonnegative")
+  @@check(expression: sql`"endDate" > "startDate"`, name: "Membership_date_range")
+}
+
+model MembershipFreeze {
+  id           Uuid      @id @onCreate(uuid(7))
+  membershipId Uuid
+  startDate    DateTime
+  endDate      DateTime?
+  reason       String?
+  createdById  Uuid
+  createdAt    DateTime  @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  membership Membership @relation(fields: [membershipId], references: [id], onDelete: Restrict)
+  createdBy  User       @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([membershipId])
+  @@check(expression: sql`"endDate" IS NULL OR "endDate" >= "startDate"`, name: "MembershipFreeze_date_range")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Payments
+// ─────────────────────────────────────────────────────────────
+
+model Payment {
+  id             Uuid          @id @onCreate(uuid(7))
+  membershipId   Uuid
+  amount         Decimal(precision: 12, scale: 2)
+  method         PaymentMethod
+  reference      String?
+  status         PaymentStatus @default(COMPLETED)
+  receivedAt     DateTime
+  recordedById   Uuid
+  idempotencyKey String?       @unique
+  notes          String?
+  createdAt      DateTime      @default(now()) @onCreate(now())
+
+  membership Membership      @relation(fields: [membershipId], references: [id], onDelete: Restrict)
+  recordedBy User            @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+  refunds    PaymentRefund[]
+
+  @@index([membershipId])
+  @@index([receivedAt])
+  @@check(expression: sql`"amount" > 0`, name: "Payment_amount_positive")
+}
+
+model PaymentRefund {
+  id           Uuid     @id @onCreate(uuid(7))
+  paymentId    Uuid
+  amount       Decimal(precision: 12, scale: 2)
+  reason       String
+  refundedAt   DateTime
+  recordedById Uuid
+  createdAt    DateTime @default(now()) @onCreate(now())
+
+  payment    Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  recordedBy User    @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@index([paymentId])
+  @@check(expression: sql`"amount" > 0`, name: "PaymentRefund_amount_positive")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Attendance (manual check-in)
+// ─────────────────────────────────────────────────────────────
+
+model Attendance {
+  id          Uuid      @id @onCreate(uuid(7))
+  memberId    Uuid
+  checkInAt   DateTime
+  checkOutAt  DateTime?
+  checkInById Uuid
+  notes       String?
+  createdAt   DateTime  @default(now()) @onCreate(now())
+
+  member    Member @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  checkInBy User   @relation(fields: [checkInById], references: [id], onDelete: Restrict)
+
+  @@index([memberId])
+  @@index([checkInAt])
+  @@index([memberId], unique: true, where: sql`"checkOutAt" IS NULL`, name: "Attendance_open_visit_unique")
+  @@check(expression: sql`"checkOutAt" IS NULL OR "checkOutAt" >= "checkInAt"`, name: "Attendance_checkout_after_checkin")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Enquiries (website enquiries and free-trial requests)
+// ─────────────────────────────────────────────────────────────
+
+model Enquiry {
+  id                Uuid          @id @onCreate(uuid(7))
+  kind              EnquiryKind   @default(ENQUIRY)
+  name              String
+  email             String?
+  phone             String
+  source            EnquirySource @default(WEBSITE)
+  status            EnquiryStatus @default(NEW)
+  interest          String?
+  message           String?
+  preferredTime     String?
+  followUpAt        DateTime?
+  notes             String?
+  convertedMemberId Uuid?         @unique
+  createdAt         DateTime      @default(now()) @onCreate(now())
+  updatedAt         temporal.UpdatedAt
+
+  convertedMember Member? @relation(fields: [convertedMemberId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([source])
+  @@index([followUpAt])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Expenses
+// ─────────────────────────────────────────────────────────────
+
+model Expense {
+  id           Uuid            @id @onCreate(uuid(7))
+  title        String
+  description  String?
+  category     ExpenseCategory
+  amount       Decimal(precision: 12, scale: 2)
+  expenseDate  DateTime
+  recordedById Uuid
+  createdAt    DateTime        @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  recordedBy User @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@index([expenseDate])
+  @@index([category])
+  @@check(expression: sql`"amount" > 0`, name: "Expense_amount_positive")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Audit log
+// ─────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id         Uuid     @id @onCreate(uuid(7))
+  userId     Uuid?
+  action     String
+  entityType String
+  entityId   Uuid?
+  metadata   Json(storage: jsonb)?
+  createdAt  DateTime @default(now()) @onCreate(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}

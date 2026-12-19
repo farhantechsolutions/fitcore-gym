@@ -13,13 +13,12 @@
 
 FitCore Gym will be developed as a full-stack web application using a modular monolith architecture.
 
-The system will contain three primary application areas:
+The system will contain two primary application areas in v1:
 
 1. Public Website
 2. Management Dashboard
-3. Member Portal
 
-All three areas will communicate with a shared backend and PostgreSQL database.
+A member portal is planned for a future release and is not part of v1. The v1 areas communicate with a shared backend and PostgreSQL database.
 
 The backend will handle authentication, authorization, business logic, validation, and database operations.
 
@@ -83,17 +82,17 @@ A microservices architecture would introduce unnecessary complexity at this stag
 | UI Components  | shadcn/ui                                           | Reusable interface components             |
 | Backend        | Next.js Server Actions and Route Handlers           | Application operations and HTTP endpoints |
 | Database       | PostgreSQL                                          | Persistent application data               |
-| ORM            | Prisma                                              | Database access and schema management     |
-| Authentication | Auth.js or another suitable authentication solution | Login and sessions                        |
+| ORM            | Prisma 8 (contract-first)                           | Database access and schema management     |
+| Authentication | Auth.js Credentials provider + JWT sessions         | Staff login and sessions                  |
 | Validation     | Zod                                                 | Input validation                          |
 | Charts         | Recharts                                            | Dashboard analytics                       |
 | Icons          | Lucide                                              | Interface icons                           |
 | File Storage   | S3-compatible object storage                        | Profile photos and uploaded files         |
-| Email          | Transactional email provider                        | Password resets and notifications         |
+| Email          | Not used in v1                                      | Password reset and notifications deferred |
 | Testing        | Vitest and Playwright                               | Unit, integration, and end-to-end testing |
 | Deployment     | Next.js-compatible hosting                          | Application hosting                       |
 
-The exact authentication provider, storage provider, and hosting provider can be finalized during implementation planning.
+Auth.js is the selected authentication library. Storage and hosting providers can be finalized during implementation planning.
 
 # 4. High-Level System Architecture
 
@@ -112,7 +111,6 @@ flowchart TB
     subgraph CLIENT["Client / Browser"]
         PUBLIC["Public Website"]
         ADMIN["Management Dashboard"]
-        MEMBER["Member Portal"]
     end
 
     subgraph APP["Next.js Application"]
@@ -130,7 +128,6 @@ flowchart TB
             LEADS["Enquiries"]
             EXPENSES["Expenses"]
             REPORTS["Dashboard & Reports"]
-            NOTIFICATIONS["Notifications"]
         end
 
         VALIDATION["Validation Layer"]
@@ -141,12 +138,10 @@ flowchart TB
 
     subgraph EXTERNAL["External Services"]
         STORAGE["Object Storage"]
-        EMAIL["Email Provider"]
     end
 
     PUBLIC --> ROUTES
     ADMIN --> ROUTES
-    MEMBER --> ROUTES
 
     ROUTES --> AUTH
     ROUTES --> ACTIONS
@@ -161,7 +156,6 @@ flowchart TB
     DATA --> DB
 
     MODULES --> STORAGE
-    NOTIFICATIONS --> EMAIL
 ```
 
 ## 4.2 Request Lifecycle
@@ -184,7 +178,7 @@ The frontend must never be trusted to enforce security or business rules by itse
 
 The frontend will use Next.js App Router and React.
 
-The application will have three main route areas.
+The application has two main route areas in v1; the member portal routes are deferred.
 
 ## 5.1 Public Website
 
@@ -231,7 +225,6 @@ Example routes:
 /dashboard/expenses
 /dashboard/reports
 /dashboard/staff
-/dashboard/settings
 ```
 
 Responsibilities:
@@ -243,11 +236,13 @@ Responsibilities:
 - Track enquiries.
 - Record expenses.
 - Display operational reports.
-- Manage staff and permissions.
+- Manage staff accounts and roles.
 
 All management routes must require appropriate authentication and authorization.
 
-## 5.3 Member Portal
+## 5.3 Member Portal (Deferred — not in v1)
+
+The following routes are future scope; v1 is staff-only.
 
 Example routes:
 
@@ -429,8 +424,8 @@ The backend will be organized around business domains.
 
 | Module         | Responsibility                                       |
 | -------------- | ---------------------------------------------------- |
-| Authentication | Login, sessions, password management                 |
-| Authorization  | Roles and permissions                                |
+| Authentication | Staff login, logout, JWT session handling            |
+| Authorization  | Fixed staff roles and server-side permission checks  |
 | Users & Staff  | Staff accounts and user management                   |
 | Members        | Member records and profiles                          |
 | Memberships    | Plans, assignments, renewals, freezing, cancellation |
@@ -440,12 +435,10 @@ The backend will be organized around business domains.
 | Expenses       | Business expense records                             |
 | Trainers       | Trainer information and assignments                  |
 | Classes        | Class schedules and bookings                         |
-| Notifications  | In-app and email notifications                       |
 | Reports        | Business summaries and analytics                     |
-| Settings       | Gym configuration and preferences                    |
 | Audit Logs     | Important user actions                               |
 
-Modules such as Trainers and Classes can be introduced in Release 2.
+Modules such as Trainers and Classes can be introduced in Release 2. Notifications and gym settings are deferred to a future release.
 
 Each module should expose clear operations rather than allowing unrelated modules to access its internal implementation directly.
 
@@ -459,16 +452,14 @@ Authentication answers:
 
 **Who is the user?**
 
-The authentication system will handle:
+The v1 authentication system is staff-only and uses Auth.js with a Credentials provider and JWT sessions. It handles:
 
 - Login.
 - Logout.
-- Password reset.
-- Session creation.
-- Session verification.
-- Account status.
+- JWT session creation and verification.
+- Account active/inactive status.
 
-We will use a suitable authentication library rather than implementing password and session security from scratch.
+Password reset and email verification are postponed to a future release. There is no Auth.js adapter and no `Account`, `Session`, or `VerificationToken` tables. Passwords are stored as hashes only.
 
 ## 8.2 Authorization
 
@@ -476,32 +467,25 @@ Authorization answers:
 
 **What is this user allowed to do?**
 
-The initial system will support these roles:
+The initial system supports these fixed staff roles:
 
 - Owner
 - Manager
 - Receptionist
 - Trainer
-- Member
 
-A role-permission system should be used so that permissions can be managed independently of UI visibility.
+Permissions are derived from the fixed `Role` enum in server-side code; there are no separate role/permission tables. The member portal and a member role are deferred to a future release.
 
-### Initial Permission Matrix
+### Permission Matrix
 
-| Feature                | Owner | Manager | Receptionist | Trainer       | Member      |
-| ---------------------- | ----- | ------- | ------------ | ------------- | ----------- |
-| View dashboard         | Yes   | Yes     | Limited      | No            | No          |
-| Manage staff           | Yes   | Limited | No           | No            | No          |
-| Manage members         | Yes   | Yes     | Yes          | Assigned only | Own profile |
-| Manage memberships     | Yes   | Yes     | Yes          | No            | View own    |
-| Record payments        | Yes   | Yes     | Yes          | No            | No          |
-| View financial reports | Yes   | Yes     | Limited      | No            | No          |
-| Manage attendance      | Yes   | Yes     | Yes          | No            | Own history |
-| Manage enquiries       | Yes   | Yes     | Yes          | No            | No          |
-| Manage expenses        | Yes   | Yes     | No           | No            | No          |
-| Manage settings        | Yes   | Limited | No           | No            | No          |
+The finalized v1 role-to-permission mapping is defined in `PERMISSIONS_MATRIX.md`. It uses `resource.action` permission names and is enforced server-side.
 
-This matrix is an initial proposal. Exact permissions will be finalized before implementation.
+- `OWNER`: all permissions, including staff management, refunds, and audit logs.
+- `MANAGER`: operational management, reports, financial visibility, payment voids, and attendance corrections; no staff management, refunds, or audit logs.
+- `RECEPTIONIST`: front-desk member, membership, payment, attendance, and enquiry operations; no refunds, voids, expenses, reports, or staff management.
+- `TRAINER`: non-financial dashboard access only in v1; assigned-member/class features are deferred.
+
+Gym settings management and notifications are deferred to a future release.
 
 ## 8.3 Permission Checks
 
@@ -529,39 +513,34 @@ The database will use relational models with explicit relationships and appropri
 
 ```text
 Identity
-├── User
-├── Role
-└── Permission
+└── User
 
 Members
 └── Member
 
 Memberships
 ├── MembershipPlan
-└── Membership
+├── Membership
+└── MembershipFreeze
 
 Payments
 ├── Payment
-└── PaymentAdjustment
+└── PaymentRefund
 
 Attendance
 └── Attendance
 
 Enquiries
-├── Enquiry
-└── FollowUp
+└── Enquiry
 
 Expenses
 └── Expense
-
-Notifications
-└── Notification
 
 Audit
 └── AuditLog
 ```
 
-This is a conceptual grouping, not the final database schema.
+The authoritative schema is `src/prisma/contract.prisma` (Prisma 8 contract-first); see `DATABASE_SCHEMA.md`.
 
 ## 9.2 Database Access
 
@@ -667,16 +646,9 @@ Files should be stored in object storage rather than directly inside PostgreSQL.
 
 The database will store file references and metadata.
 
-## 11.2 Email Provider
+## 11.2 Email Provider (Deferred — not in v1)
 
-Used for:
-
-- Password-reset emails.
-- Account-related emails.
-- Important membership notifications.
-- New enquiry notifications.
-
-Email sending should be handled through a reusable notification service.
+No transactional email provider is used in v1. Password-reset emails and notifications are postponed to a future release.
 
 ## 11.3 WhatsApp
 
@@ -690,28 +662,9 @@ Online payment processing is not part of the MVP.
 
 Payments will initially be recorded manually by authorized staff.
 
-# 12. Notification Architecture
+# 12. Notification Architecture (Deferred — not in v1)
 
-Notifications should be handled through a dedicated notification module.
-
-Potential events:
-
-- New enquiry submitted.
-- Membership approaching expiry.
-- Membership expired.
-- Payment recorded.
-- Important account events.
-
-The notification module should separate:
-
-1. Event creation.
-2. Notification content generation.
-3. Delivery channel.
-4. Delivery status.
-
-For the MVP, basic in-app notifications and configured email notifications are sufficient.
-
-For reliable email delivery, the system should avoid sending external emails inside a long-running database transaction. A background job or outbox pattern can be introduced when needed.
+In-app and email notifications are postponed to a future release. V1 uses dashboard lists for upcoming expiries, new enquiries, and recent activity. If notifications are added later, delivery should happen outside database transactions, with a background job or outbox pattern when needed.
 
 # 13. Security Architecture
 
@@ -749,7 +702,7 @@ Examples:
 - Payment recorded.
 - Payment adjusted or refunded.
 - Attendance corrected.
-- Staff permissions changed.
+- Staff role changed or account deactivated.
 
 Audit records should identify:
 
@@ -766,10 +719,15 @@ The following is the proposed application structure.
 ```text
 fitcore-gym/
 │
-├── prisma/
-│   ├── schema.prisma
-│   ├── migrations/
-│   └── seed.ts
+├── src/
+│   └── prisma/
+│       ├── contract.prisma
+│       ├── contract.json
+│       ├── contract.d.ts
+│       └── db.ts
+│
+├── migrations/
+│   └── app/
 │
 ├── public/
 │   ├── images/
@@ -784,8 +742,7 @@ fitcore-gym/
 │   │   └── contact/
 │   │
 │   ├── (auth)/
-│   │   ├── login/
-│   │   └── forgot-password/
+│   │   └── login/
 │   │
 │   ├── dashboard/
 │   │   ├── members/
@@ -794,17 +751,12 @@ fitcore-gym/
 │   │   ├── attendance/
 │   │   ├── enquiries/
 │   │   ├── expenses/
-│   │   └── settings/
-│   │
-│   ├── portal/
-│   │   ├── profile/
-│   │   ├── membership/
-│   │   ├── payments/
-│   │   └── attendance/
+│   │   ├── reports/
+│   │   └── staff/
 │   │
 │   └── api/
-│       ├── enquiries/
-│       └── webhooks/
+│       ├── public/
+│       └── health/
 │
 ├── components/
 │   ├── ui/
@@ -820,14 +772,13 @@ fitcore-gym/
 │   ├── attendance/
 │   ├── enquiries/
 │   ├── expenses/
-│   ├── notifications/
 │   ├── reports/
 │   └── audit/
 │
 ├── lib/
-│   ├── prisma.ts
-│   ├── auth.ts
-│   ├── permissions.ts
+│   ├── auth/
+│   ├── validation/
+│   ├── errors/
 │   ├── env.ts
 │   └── utils.ts
 │
@@ -840,13 +791,16 @@ fitcore-gym/
 │   ├── PRD.md
 │   ├── USER_PERSONAS.md
 │   ├── USER_FLOWS.md
-│   └── SYSTEM_ARCHITECTURE.md
+│   ├── SYSTEM_ARCHITECTURE.md
+│   ├── DATABASE_SCHEMA.md
+│   └── API_SPECIFICATION.md
 │
 ├── tests/
 │   ├── unit/
 │   ├── integration/
 │   └── e2e/
 │
+├── prisma.config.ts
 ├── .env.example
 ├── .gitignore
 ├── package.json
@@ -869,14 +823,12 @@ flowchart TB
 
     DB[("Managed PostgreSQL")]
     STORAGE["Object Storage"]
-    EMAIL["Email Provider"]
 
     USER --> HOST
     HOST --> APP
 
     APP --> DB
     APP --> STORAGE
-    APP --> EMAIL
 ```
 
 ## 15.1 Deployment Components
@@ -886,7 +838,6 @@ flowchart TB
 | Application hosting | Run the Next.js application       |
 | PostgreSQL hosting  | Store application data            |
 | Object storage      | Store uploaded files              |
-| Email provider      | Send transactional emails         |
 | Domain and HTTPS    | Provide secure application access |
 
 ## 15.2 Environment Variables
@@ -905,9 +856,6 @@ STORAGE_ENDPOINT=
 STORAGE_ACCESS_KEY=
 STORAGE_SECRET_KEY=
 STORAGE_BUCKET=
-
-EMAIL_API_KEY=
-EMAIL_FROM=
 ```
 
 Actual values must never be committed to Git.
@@ -922,7 +870,7 @@ The project should have separate environments:
 - Staging: Testing before production.
 - Production: Live application.
 
-Database migrations should be applied carefully, especially in production.
+Database changes use Prisma 8 migrations (`pnpm prisma migration plan --name <slug>` then `pnpm prisma db migrate`) and should be verified with `pnpm prisma db verify`. Never reset or drop a database to resolve drift.
 
 # 16. Testing Architecture
 
@@ -964,7 +912,7 @@ Examples:
 - Recording a payment.
 - Checking in an eligible member.
 - Preventing an expired member from checking in.
-- Member portal access restrictions.
+- Disabled staff account being rejected.
 
 # 17. Scalability and Future Evolution
 
@@ -974,6 +922,8 @@ Potential future improvements:
 
 | Requirement              | Possible evolution                                       |
 | ------------------------ | -------------------------------------------------------- |
+| Member portal            | Add member login and self-service using `Member.userId`  |
+| Password reset / email   | Add email provider and token flow                        |
 | Mobile application       | Add versioned REST API endpoints                         |
 | WhatsApp notifications   | Integrate messaging provider                             |
 | Background notifications | Introduce a job queue                                    |
@@ -1013,7 +963,7 @@ Until then, Next.js provides the server functionality required by this project.
 | ADR-002 | Use Next.js App Router                          | Shared frontend and server functionality          |
 | ADR-003 | Use TypeScript                                  | Improve maintainability and type safety           |
 | ADR-004 | Use PostgreSQL                                  | Relational data and transaction support           |
-| ADR-005 | Use Prisma ORM                                  | Structured database access and migrations         |
+| ADR-005 | Use Prisma 8 ORM (contract-first)               | Structured database access and migrations         |
 | ADR-006 | Use Server Actions for internal UI operations   | Direct integration with the Next.js application   |
 | ADR-007 | Use Route Handlers for HTTP integrations        | Provide explicit HTTP endpoints                   |
 | ADR-008 | Use role-based authorization                    | Enforce access according to responsibilities      |
@@ -1033,13 +983,12 @@ FitCore Gym will initially use:
 - Next.js Route Handlers where needed.
 - Modular server-side business services.
 - PostgreSQL.
-- Prisma ORM.
-- Secure authentication and role-based authorization.
+- Prisma 8 (contract-first).
+- Secure staff authentication and fixed role-based authorization.
 - External object storage.
-- Transactional email.
 - Automated unit, integration, and end-to-end tests.
 
-The application will be deployed as a single modular monolith.
+The application will be deployed as a single modular monolith. The member portal and transactional email are deferred to a future release.
 
 This architecture provides a practical foundation for building the MVP while keeping future expansion possible.
 

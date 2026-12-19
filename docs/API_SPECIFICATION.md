@@ -89,12 +89,10 @@ Next.js will handle the application interface, server-side operations and HTTP e
 - Attendance
 - Enquiries
 - Expenses
-- Notifications
 - Reports
-- Settings
 - Audit logs
 
-Each module should contain its own business logic and data-access responsibilities.
+Notifications and gym settings are deferred to a future release. Each module should contain its own business logic and data-access responsibilities.
 
 ---
 
@@ -205,7 +203,6 @@ Examples:
 - Check in a member.
 - Create an enquiry.
 - Record an expense.
-- Mark a notification as read.
 
 ## 4.2 Server Action structure
 
@@ -400,7 +397,7 @@ Payment Service
 - Prevent invalid state changes.
 - Calculate financial values.
 - Maintain historical records.
-- Trigger relevant notifications.
+- Record audit events for important actions.
 - Return application-level results.
 
 Services should not depend directly on React components or browser APIs.
@@ -413,35 +410,29 @@ Services should not depend directly on React components or browser APIs.
 
 Auth.js will handle the authentication process.
 
-Initial authentication approach:
+Initial authentication approach (staff-only):
 
 - Email and password.
 - Credentials provider.
 - Secure password hashing.
 - JWT session strategy.
-- Password reset through email.
-- Staff accounts created by authorized staff.
-- Member accounts created or invited when portal access is needed.
+- Staff accounts created by an Owner; no public signup.
+- No email verification or self-service password reset in v1.
 
-With Auth.js Credentials authentication, we will use JWT sessions. The Credentials provider does not automatically persist users through the adapter.
+With Auth.js Credentials authentication, we use JWT sessions. There is no Auth.js adapter and no `Account`, `Session`, or `VerificationToken` models.
 
-Prisma will manage our User records and password hashes.
-
-The Prisma Adapter-compatible models can remain in the schema for future provider support, but we will not treat the Session table as the active session store for the initial Credentials login flow.
+Prisma manages `User` records and password hashes through `src/prisma/db.ts`.
 
 ## 7.2 Authorization
 
-We will implement custom RBAC.
-
-Initial roles:
+Authorization uses the fixed staff `Role` enum:
 
 - OWNER
 - MANAGER
 - RECEPTIONIST
 - TRAINER
-- MEMBER
 
-Permissions will be checked on the server.
+Permissions are derived from the user's fixed role in server-side authorization code. There are no `Role`, `Permission`, `UserRole`, or `RolePermission` tables.
 
 Example:
 
@@ -453,10 +444,9 @@ The authorization utility should:
 
 1. Retrieve the authenticated user.
 2. Confirm that the account is active.
-3. Retrieve the user's assigned roles.
-4. Resolve the permissions granted by those roles.
-5. Check the required permission.
-6. Return the authorized actor or reject the operation.
+3. Resolve permissions from the user's fixed role.
+4. Check the required permission.
+5. Return the authorized actor or reject the operation.
 
 ## 7.3 Record-level access
 
@@ -464,31 +454,24 @@ Permissions alone are not always sufficient.
 
 For example:
 
-- A member may view their own attendance history.
-- A member must not view another member's payment history.
 - A trainer may only view members assigned to them once trainer assignments are implemented.
 - A receptionist may record payments but should not automatically have permission to issue refunds.
+- Member records must not be exposed to unauthorized staff.
 
-Services must enforce both action-level and record-level authorization.
+Services must enforce both action-level and record-level authorization. The member portal is deferred to a future release.
 
 ## 7.4 Authorization matrix
 
-The following is an initial permission baseline. Final permission assignments will be defined in `PERMISSIONS_MATRIX.md`.
+The authoritative role-to-permission mapping is defined in `PERMISSIONS_MATRIX.md`. Permissions use `resource.action` names checked via `requirePermission("...")`.
 
-| Operation          | Owner | Manager      | Receptionist | Trainer | Member      |
-| ------------------ | ----- | ------------ | ------------ | ------- | ----------- |
-| View dashboard     | Yes   | Yes          | Limited      | Limited | No          |
-| Manage staff       | Yes   | Limited      | No           | No      | No          |
-| Manage members     | Yes   | Yes          | Yes          | No      | No          |
-| Manage memberships | Yes   | Yes          | Yes          | No      | No          |
-| Record payments    | Yes   | Yes          | Yes          | No      | No          |
-| Issue refunds      | Yes   | Configurable | No           | No      | No          |
-| Manage attendance  | Yes   | Yes          | Yes          | Limited | Own records |
-| Manage expenses    | Yes   | Yes          | No           | No      | No          |
-| View reports       | Yes   | Yes          | Limited      | Limited | No          |
-| Manage settings    | Yes   | Limited      | No           | No      | No          |
+Summary:
 
-A member's own-portal permissions are distinct from staff permissions.
+- `OWNER`: all v1 permissions, including staff management, refunds, and audit log access.
+- `MANAGER`: operational management, financial visibility, reports, attendance corrections, and payment voids. No staff management, refunds, or audit log access.
+- `RECEPTIONIST`: front-desk access to members, memberships, payments, attendance, and enquiries. No refunds, payment voids, expenses, reports, or staff management.
+- `TRAINER`: non-financial dashboard access only in v1. Member/attendance visibility is deferred until trainer assignments exist.
+
+Gym settings management and notifications are deferred to a future release.
 
 ---
 
@@ -554,7 +537,7 @@ Some data can be cached:
 // modules/memberships/public-plan.queries.ts
 
 import { cacheLife, cacheTag } from "next/cache";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/src/prisma/db";
 
 export async function getPublicMembershipPlans() {
   "use cache";
@@ -562,7 +545,7 @@ export async function getPublicMembershipPlans() {
   cacheLife("hours");
   cacheTag("public-membership-plans");
 
-  return prisma.membershipPlan.findMany({
+  return db.orm.public.MembershipPlan.findMany({
     where: {
       isActive: true,
     },
@@ -672,7 +655,7 @@ Operations:
 - Deactivate member.
 - Block member.
 - View member history.
-- Link a member to a User account.
+- (Future) Link a member to a User account for the member portal.
 
 Important rules:
 
@@ -680,7 +663,7 @@ Important rules:
 - Phone numbers should not automatically be globally unique.
 - Deactivation must not delete membership or payment history.
 - Only authorized staff can create or update members.
-- Members may only access their own portal records.
+- The member portal is deferred; only authorized staff access member records in v1.
 
 ## 9.2 Memberships
 
@@ -763,10 +746,8 @@ Operations:
 - Create enquiry.
 - Receive public enquiry.
 - Update enquiry.
-- Assign enquiry.
 - Change enquiry status.
-- Add follow-up.
-- Complete follow-up.
+- Update follow-up date and staff notes.
 - Convert enquiry into member.
 - List and search enquiries.
 
@@ -796,21 +777,9 @@ Important rules:
 - Preserve audit history.
 - Do not treat basic expense records as a complete accounting ledger.
 
-## 9.7 Notifications
+## 9.7 Notifications (Deferred — not in v1)
 
-Operations:
-
-- Create notification.
-- List user notifications.
-- Mark notification as read.
-- Mark all notifications as read.
-- View unread notification count.
-
-Important rules:
-
-- Users can only access their own notifications.
-- Notification creation should be connected to relevant business events.
-- Email delivery failures must not silently undo successful business transactions.
+In-app and email notifications are postponed to a future release. V1 dashboards show expiry and enquiry lists directly.
 
 ## 9.8 Dashboard and reports
 
@@ -982,12 +951,12 @@ Initial currency:
 
 `PKR`
 
-Store money using PostgreSQL Decimal and Prisma Decimal fields.
+Store money using Prisma 8 `Decimal(precision: 12, scale: 2)` (PostgreSQL `numeric(12,2)`). Never convert monetary values to JavaScript floating point.
 
 Example:
 
 ```prisma
-price Decimal @db.Decimal(12, 2)
+price Decimal(precision: 12, scale: 2)
 ```
 
 Use decimal strings in JSON interfaces where monetary precision matters.
@@ -1021,7 +990,6 @@ A payment operation should:
 6. Record the payment.
 7. Record the audit event.
 8. Commit the transaction.
-9. Trigger any required notification after successful persistence.
 
 ### Membership renewal
 
@@ -1073,7 +1041,7 @@ The application must follow these security rules:
 2. Never trust client-supplied user IDs for authorization.
 3. Verify permissions inside protected server operations.
 4. Validate all untrusted input.
-5. Restrict members to their own records.
+5. The member portal is deferred; member records are staff-only in v1.
 6. Restrict trainers to assigned members when trainer management is implemented.
 7. Rate-limit public endpoints.
 8. Protect sensitive operations against duplicate requests.
@@ -1098,8 +1066,6 @@ app/
 
   (auth)/
     login/
-    forgot-password/
-    reset-password/
 
   (dashboard)/
     dashboard/
@@ -1109,14 +1075,6 @@ app/
     attendance/
     enquiries/
     expenses/
-    settings/
-
-  (portal)/
-    portal/
-    profile/
-    my-membership/
-    my-payments/
-    my-attendance/
 
   api/
     public/
@@ -1134,12 +1092,15 @@ modules/
   attendance/
   enquiries/
   expenses/
-  notifications/
   reports/
-  settings/
+  audit/
+
+src/
+  prisma/
+    contract.prisma
+    db.ts
 
 lib/
-  prisma.ts
   auth/
     authorization.ts
     session.ts
@@ -1179,7 +1140,7 @@ Recommended implementation sequence:
 1. Configure Next.js 16 Cache Components.
 2. Configure Prisma and PostgreSQL.
 3. Implement Auth.js.
-4. Implement User, Role and Permission management.
+4. Implement staff account management and fixed role definitions.
 5. Build authorization utilities.
 6. Build the application service and repository patterns.
 7. Implement member operations.
@@ -1188,7 +1149,7 @@ Recommended implementation sequence:
 10. Implement attendance operations.
 11. Implement enquiry operations.
 12. Implement expense operations.
-13. Implement notifications.
+13. Implement audit logging.
 14. Implement dashboard and reports.
 15. Add public Route Handlers.
 16. Add cache invalidation and performance improvements.
@@ -1229,13 +1190,15 @@ The following decisions define the initial FitCore Gym application:
 | External HTTP           | Route Handlers                             |
 | Business logic          | Modular service layer                      |
 | Database                | PostgreSQL                                 |
-| ORM                     | Prisma                                     |
+| ORM                     | Prisma 8 (contract-first)                  |
 | Authentication          | Auth.js                                    |
 | Sessions                | JWT for initial Credentials authentication |
-| Authorization           | Custom RBAC                                |
+| Authorization           | Fixed staff role enum (server-side)        |
 | Validation              | Zod                                        |
 | Cache invalidation      | updateTag, revalidateTag, revalidatePath   |
 | Architecture            | Modular monolith                           |
 | Separate Express server | Not required for MVP                       |
+| Member portal           | Deferred to a future release               |
+| Email / notifications   | Not used in v1                             |
 
 **The goal is to keep the architecture straightforward, secure and maintainable while leaving room for future integrations and a React Native mobile application.**

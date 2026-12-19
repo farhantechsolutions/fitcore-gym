@@ -15,13 +15,12 @@
 
 FitCore Gym Management Platform is a web-based system designed to help a fitness center manage its daily operations through a centralized application.
 
-The platform will consist of three connected parts:
+The initial release (v1) consists of two connected parts:
 
 1. **Public Website:** Allows potential customers to explore the gym, view membership plans, learn about services, and submit enquiries or free-trial requests.
 2. **Management Dashboard:** Allows authorized staff to manage members, memberships, payments, attendance, enquiries, and daily operations.
-3. **Member Portal:** Allows registered members to view their membership details, payment history, attendance records, and other relevant information.
 
-All three parts will use a shared backend and database, ensuring that information stays consistent across the platform.
+A **Member Portal** is planned for a future release and is not part of v1. Both areas in v1 use a shared backend and database, ensuring that information stays consistent across the platform.
 
 ## 2. Problem Statement
 
@@ -49,7 +48,7 @@ The platform should:
 - Simplify daily attendance management.
 - Organize potential customer enquiries.
 - Give staff useful operational insights.
-- Allow members to access their own information.
+- Keep member information accessible to authorized staff (member self-service is deferred).
 - Provide a professional online presence for the gym.
 - Reduce repetitive administrative work.
 
@@ -78,10 +77,10 @@ The gym owner has access to overall business information and management features
 Responsibilities:
 
 - View dashboard and reports.
-- Manage staff accounts and permissions.
+- Manage staff accounts and roles.
 - Manage membership plans.
 - Review members, payments, and expenses.
-- Configure gym settings.
+- Configure gym settings (deferred to a future release).
 - Access business activity records.
 
 ### 5.2 Manager
@@ -114,24 +113,17 @@ Responsibilities:
 
 The trainer works with gym members.
 
-Responsibilities:
+Responsibilities in v1:
 
-- View assigned members.
-- View relevant member information.
-- View class schedules.
-- Manage assigned training sessions when trainer functionality is introduced.
+- Access a non-financial dashboard only.
 
-### 5.5 Member
+Trainer member assignments, assigned-member visibility, class schedules, and training sessions are deferred to Release 2.
 
-A member uses the member portal.
+### 5.5 Member (Future Portal)
 
-Responsibilities:
+Members are registered gym customers. In v1 they do not have login accounts; staff manage their records and can print receipts for them.
 
-- View personal profile.
-- View current membership and expiry date.
-- View payment history.
-- View attendance history.
-- View available classes and bookings when class functionality is introduced.
+A member portal with self-service access to profile, membership, payments, and attendance is planned for a future release.
 
 ### 5.6 Potential Customer
 
@@ -156,7 +148,7 @@ The MVP should provide the essential workflows needed to operate a gym.
 | Module            | MVP scope                                                            |
 | ----------------- | -------------------------------------------------------------------- |
 | Public website    | Home, about, services, plans, trainers, contact, enquiry form        |
-| Authentication    | Login, logout, password reset, role-based access                     |
+| Authentication    | Login, logout, fixed role-based access (staff only)                  |
 | Staff management  | Create staff accounts and assign roles                               |
 | Member management | Create, view, edit, search, filter, and manage members               |
 | Memberships       | Plans, assignment, renewal, expiry tracking, freeze and cancellation |
@@ -165,12 +157,15 @@ The MVP should provide the essential workflows needed to operate a gym.
 | Enquiries         | Create, track, follow up, and convert enquiries                      |
 | Dashboard         | Key statistics and recent activity                                   |
 | Reports           | Basic membership, payment, and attendance reports                    |
-| Member portal     | Membership, payments, attendance, and profile                        |
-| Notifications     | Basic in-app notifications                                           |
 | Expenses          | Basic expense recording and summaries                                |
+
+**Deferred from v1:** Member portal, in-app/email/WhatsApp notifications, password reset, email verification, and configurable gym settings. Staff accounts are created by an Owner; staff password resets are handled administratively by an Owner in v1.
 
 ### Release 2 — Extended Operations
 
+- Member portal with member login.
+- In-app and email notifications.
+- Password reset and email verification.
 - QR-code attendance.
 - WhatsApp notifications.
 - Advanced retention and inactivity reports.
@@ -217,13 +212,13 @@ Each requirement has an identifier to make it easier to reference during develop
 
 ### 7.2 Authentication and Authorization
 
-**FR-AUTH-01:** Staff and members must be able to log in securely.
+**FR-AUTH-01:** Staff (Owner, Manager, Receptionist, Trainer) must be able to log in securely.
 
-**FR-AUTH-02:** Users must be able to log out.
+**FR-AUTH-02:** Staff users must be able to log out.
 
-**FR-AUTH-03:** Users must be able to reset forgotten passwords.
+**FR-AUTH-03:** Password reset and email verification are postponed to a future release. In v1, an Owner can reset a staff password administratively.
 
-**FR-AUTH-04:** The system must support role-based access control.
+**FR-AUTH-04:** The system must support role-based access control using the fixed staff roles (Owner, Manager, Receptionist, Trainer).
 
 **FR-AUTH-05:** Users must only access features and data permitted by their roles.
 
@@ -397,7 +392,9 @@ Each requirement has an identifier to make it easier to reference during develop
 
 **FR-EXP-04:** The system must provide basic expense summaries.
 
-### 7.10 Member Portal
+### 7.10 Member Portal (Deferred — not in v1)
+
+The member portal requirements below are retained as future scope. Staff manage member records in v1.
 
 **FR-PORTAL-01:** Members must be able to log in to their accounts.
 
@@ -411,7 +408,9 @@ Each requirement has an identifier to make it easier to reference during develop
 
 **FR-PORTAL-06:** Members must only access their own information.
 
-### 7.11 Notifications
+### 7.11 Notifications (Deferred — not in v1)
+
+Dashboard lists and expiry indicators cover v1 staff needs. In-app and email notifications are future scope.
 
 **FR-NOT-01:** The system must provide basic in-app notifications.
 
@@ -425,7 +424,7 @@ Each requirement has an identifier to make it easier to reference during develop
 
 ### 7.12 Settings and Activity Logs
 
-**FR-SET-01:** Authorized users must be able to manage basic gym information.
+**FR-SET-01:** Configurable gym settings are deferred; v1 uses fixed single-location, PKR, and Asia/Karachi settings.
 
 **FR-SET-02:** The system must maintain a record of important actions performed by staff.
 
@@ -490,8 +489,8 @@ The system must display the remaining balance correctly.
 
 1. Users must be authenticated before accessing protected functionality.
 2. Permissions must be enforced on the backend, not only hidden in the interface.
-3. Members must only see their own information.
-4. Staff permissions must depend on assigned roles.
+3. The member portal is not part of v1; member records are accessible only to authorized staff.
+4. Staff permissions must depend on the user's fixed staff role.
 5. Deactivated accounts must not be allowed to access the platform.
 
 ---
@@ -509,7 +508,7 @@ The system must display the remaining balance correctly.
 7. Receptionist converts the enquiry into a member.
 8. Receptionist assigns a membership plan.
 9. Receptionist records the payment.
-10. The member receives access to the member portal.
+10. The member receives a payment receipt and membership details from staff.
 
 ### 9.2 Membership Renewal
 
@@ -603,7 +602,6 @@ The following metrics will help evaluate whether the product achieves its intend
 | Attendance        | Staff can check in eligible members and review history             |
 | Enquiries         | Website enquiries appear in the dashboard                          |
 | Reporting         | Owner can review basic business summaries                          |
-| Member portal     | Members can access their own membership and records                |
 | Security          | Role permissions prevent unauthorized access                       |
 | Usability         | Common tasks can be completed without technical assistance         |
 
@@ -622,7 +620,8 @@ These are initial qualitative success criteria. Numerical performance targets ca
 - Staff will manually record payments.
 - The system will not directly connect to payment providers in the MVP.
 - Attendance will be managed manually in the MVP.
-- The public website, dashboard, and member portal share the same backend.
+- The public website and management dashboard share the same backend in v1; a future member portal would use the same backend.
+- The initial release is staff-only; password reset, email verification, notifications, and member self-service are deferred.
 - The estimated gym size is approximately 250–300 members and 8–12 staff members.
 - These numbers are planning assumptions, not confirmed business data.
 
@@ -634,7 +633,7 @@ The product depends on:
 
 - A PostgreSQL database.
 - A suitable hosting environment.
-- Email delivery configuration for password resets and notifications.
+- No email delivery provider is required in v1 because password reset and notifications are deferred.
 - Secure authentication and session management.
 - File storage for profile photos and other uploaded assets.
 - A reliable backup process.
@@ -674,7 +673,7 @@ The MVP can be considered functionally complete when:
 - Website enquiries appear in the dashboard.
 - Staff can convert enquiries into members.
 - The owner can view basic operational summaries.
-- Members can access their own membership and payment information.
+- Staff accounts can be created and deactivated by authorized staff.
 - Basic expense records can be maintained.
 - The application works on desktop and mobile.
 - Important business operations are protected by automated tests.

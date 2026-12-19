@@ -3,14 +3,18 @@
 ## Read this first
 
 - This repo is **spec-first**: `docs/` is the source of truth for product requirements. If a request conflicts with the docs, stop and surface the conflict instead of inventing a rule.
-- The code is still the default `create-next-app` scaffold (`app/page.tsx`, `app/layout.tsx`, `app/globals.css`) plus `docs/`. There is no database, auth, Prisma schema, tests, or env file yet.
-- Installed dependencies are only `next`, `react`, `react-dom`, Tailwind, ESLint, and TypeScript. Prisma, Auth.js, shadcn/ui, Zod, React Hook Form, TanStack Table, Recharts, Vitest, and Playwright are **planned in docs but not installed or configured**. Check `package.json` before importing anything.
-- The project is root-level by decision: `app/` at the repo root, with `modules/`, `components/`, and `lib/` as siblings. Do not introduce a `src/` directory. The `@/*` alias maps to `./*`, so `@/lib/...` and `@/modules/...` resolve from the repo root.
+- **Current state:** the public marketing site is implemented (routes under `app/(public)`, components in `components/`, enquiry/free-trial handling in `modules/enquiries` and `app/api/public/`). The staff auth foundation is implemented (Auth.js Credentials + JWT in `auth.ts`/`auth.config.ts`, login/logout in `app/(auth)/login` and `modules/auth/`, DB-backed actor/permission checks in `lib/auth/`, optimistic route guard in `proxy.ts`, protected `app/dashboard/`, and first-owner bootstrap in `scripts/bootstrap-owner.ts`). Other backend modules and the full production data layer are not built yet. Enquiry submissions currently use temporary JSON storage (`.data/enquiries.json`) and an in-memory rate limiter. The member portal is postponed; the initial app is staff-only.
+- **Prisma 8 is installed and configured** in `src/prisma/`. `contract.prisma` is simplified to 11 models (staff-only `User` with a `Role` enum, no Auth.js adapter tables; core gym models plus `MembershipFreeze`, `PaymentRefund`, and `AuditLog`). `DATABASE_URL` and `AUTH_SECRET` are configured in `.env`; the Neon database has been migrated to the 11-model schema via the `20261217T0649_baseline` and `20261217T0650_simplify_schema` migrations and passes `pnpm prisma db verify`. `next-auth`, `bcryptjs`, and `tsx` are installed. shadcn/ui, React Hook Form, TanStack Table, Recharts, Lucide, Vitest, and Playwright are **planned in docs but not installed or configured**. Check `package.json` before importing anything.
+- **Project layout:** root-level by decision — `app/`, `modules/`, `components/`, and `lib/` live at the repo root. `src/prisma/` (Prisma 8's data-layer folder) is the only allowed folder under `src/`; do not move the app into `src/` and do not create `src/app/`. The `@/*` alias maps to `./*`, so `@/lib/...`, `@/modules/...`, and `@/src/prisma/db` resolve from the repo root.
 
 ## Commands
 
 - Use **pnpm** (`packageManager: pnpm@12.16.1`). The README's npm/yarn/bun examples are scaffold boilerplate.
 - `pnpm dev` · `pnpm build` · `pnpm lint` (runs ESLint 10 flat config directly; there is no `next lint`).
+- `pnpm bootstrap:owner` creates the first active `OWNER` from `OWNER_NAME`, `OWNER_EMAIL`, and `OWNER_PASSWORD` env vars; it refuses if any staff user already exists.
+- Prisma CLI is local (`node_modules/.bin/prisma`), not on the global PATH — run it as `pnpm prisma ...`.
+- Prisma 8 workflow: edit `src/prisma/contract.prisma` → `pnpm prisma contract emit` (or `pnpm contract:emit`) → apply to the DB (`pnpm prisma db init` on a fresh local DB, `pnpm prisma db update --dry-run` / `db update` for local iteration, or `pnpm prisma migration plan --name <slug>` + `pnpm prisma db migrate` for reviewable/production changes). Check drift with `pnpm prisma db verify`; inspect with `pnpm prisma db schema`.
+- Run `pnpm prisma skills sync` after upgrading Prisma packages to refresh the installed Prisma skills.
 - No `typecheck` or `test` scripts exist. Typecheck with `pnpm exec tsc --noEmit`.
 - Playwright/Vitest must be installed and configured before claiming tests pass. Do not add either without doing that setup.
 
@@ -24,35 +28,43 @@
 - `next dev` rewrites the three `<!-- BEGIN:nextjs-* -->` blocks at the end of this file. Keep them in place and commit `AGENTS.md` with your work.
 - `experimental.agentFeedback` is enabled. Before finishing, run the reporting pass described in that block if you hit a meaningful Next.js issue.
 
-## Architecture (target, per docs)
+## Prisma 8 data layer
 
-- Modular monolith. Feature modules live under `modules/<domain>/` (`auth`, `users`, `members`, `memberships`, `payments`, `attendance`, `enquiries`, `expenses`, `notifications`, `reports`, `audit`).
-- Split by responsibility, and only add files that are needed: `.actions.ts` (Server Actions), `.service.ts` (business logic), `.repository.ts` (Prisma), `.validation.ts` (Zod), `.queries.ts` (reads), `.types.ts`, feature `components/`.
+- Prisma 8 is **contract-first**. `src/prisma/contract.prisma` (PSL; first line `// use prisma-8`) is the schema source of truth. `contract.json` and `contract.d.ts` are emitted artifacts — never edit them by hand. `prisma.config.ts` is the envelope form (`definePrismaConfig` + `ormConfig`) and loads `DATABASE_URL` from `.env`.
+- Read the installed `prisma-8` skill in `.agents/skills/prisma-8` (and its references) before writing or editing Prisma code. Prisma 8 differs from Prisma 7: do not use `schema.prisma`, `@prisma/client`, `@db.*`, `@default(uuid())`, `prisma db push`, or `prisma migrate dev`.
+- Use `db` from `src/prisma/db.ts` (`@/src/prisma/db`) in server-side code only. Query via `db.orm.public.<Model>` or `db.sql.public.<table>`; never import platform packages (`@prisma/orm-framework`, `@prisma/orm-family-*`, `@prisma/orm-target-*`, `@prisma/orm-toolchain`) in user code.
+- Money fields are `Decimal(precision: 12, scale: 2)` (PostgreSQL `numeric(12,2)`). Prisma 8 returns `Decimal` columns as decimal text, not JS numbers — never convert to floats. Generate IDs with `@onCreate(...)`, use `DateTime @default(now()) @onCreate(now())` / `temporal.UpdatedAt` for timestamps, declare both sides of relations explicitly, and set `onDelete`/`onUpdate` explicitly (default is `Restrict`).
+- Partial indexes are supported directly in PSL with `` @@index([...], unique: true, where: sql`...`, name: "...") `` — use this for the open-visit attendance constraint in `DATABASE_SCHEMA.md`.
+- Never reset or drop a database to fix a migration, signature, or drift problem. Never use `db update` on production or any database that changes only through migrations. Data backfills/conversions belong in `migration.ts` via `dataTransform`, not inserts/updates/deletes in `rawSql`.
+- `DATABASE_URL` belongs in `.env` (PostgreSQL 15+). The current scaffold config declares `postgres18` capabilities; switch to `postgres15`–`postgres17` if the server is older.
+
+## Architecture
+
+- Modular monolith. Feature modules live under `modules/<domain>/` (`auth`, `users`, `members`, `memberships`, `payments`, `attendance`, `enquiries`, `expenses`, `notifications`, `reports`, `audit`). `modules/enquiries/` already exists for the public website forms; the remaining modules are the backend target.
+- Split by responsibility, and only add files that are needed: `.actions.ts` (Server Actions), `.service.ts` (business logic), `.repository.ts` (Prisma 8 queries through `@/src/prisma/db`), `.validation.ts` (Zod), `.queries.ts` (reads), `.types.ts`, feature `components/`.
 - Route Handlers only for public submissions, webhooks, health checks, and external/API consumers. Internal reads and mutations use Server Components/Services and Server Actions, not a self-call HTTP API.
-- App areas: `(public)`, `(auth)`, `dashboard`, `portal`, `api`.
+- App areas: `(public)` (built), `(auth)`, `dashboard`, `portal`, `api` (`app/api/public/` exists for public submissions).
 
 ## Business invariants that are easy to break
 
 - **User ≠ Member.** A member can exist without a login; a login user may link to one member.
 - **Plan ≠ Membership.** Store the agreed price on each membership so later plan-price changes never rewrite history. Renewals create new records; never mutate the old membership.
-- Money is `Decimal(12,2)`, currency **PKR**. Never use JS floats or trust client-supplied amounts/balances. Payments must be positive; refunds cannot exceed the refundable amount; use idempotency keys to prevent duplicate payments/check-ins.
+- Money is `Decimal(precision: 12, scale: 2)` (PostgreSQL `numeric(12,2)`), currency **PKR**. Never use JS floats or trust client-supplied amounts/balances. Payments must be positive; refunds cannot exceed the refundable amount; use idempotency keys to prevent duplicate payments/check-ins.
 - Gym operations use the **Asia/Karachi** timezone.
-- Attendance: only eligible (active, non-expired/frozen/cancelled/blocked) members may check in; a member cannot have two open visits. Enforce both rules server-side under concurrency (partial unique index is specified in `DATABASE_SCHEMA.md`).
+- Attendance: only eligible (active, non-expired/frozen/cancelled/blocked) members may check in; a member cannot have two open visits. Enforce both rules server-side under concurrency (the partial unique index is specified in `DATABASE_SCHEMA.md` and expressed with Prisma 8 `` @@index(..., where: sql`...`) ``).
 - Preserve history: deactivate/archive instead of hard-deleting members, payments, and enquiries. An enquiry survives conversion into a member.
-- Auth: Auth.js **JWT sessions** with a Credentials provider. The Auth.js `Session` model is retained only for adapter compatibility and is not the active session store.
-- All permissions are checked server-side through centralized `requirePermission(...)`; roles are `OWNER`, `MANAGER`, `RECEPTIONIST`, `TRAINER`, `MEMBER`.
+- Auth: Auth.js **JWT sessions** with a Credentials provider, staff-only. There is no Auth.js adapter and no `Account`/`Session`/`VerificationToken` models. Password reset and email verification are postponed to a later release (no email/token infrastructure in v1). `User.role` is a fixed enum (`OWNER`, `MANAGER`, `RECEPTIONIST`, `TRAINER`); permissions are checked server-side by role (no role/permission tables). `Member.userId` is kept for a future member portal.
 - Validate every boundary with Zod. Use the documented error codes: `VALIDATION_ERROR`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `BUSINESS_RULE_VIOLATION`, `RATE_LIMITED`, `INTERNAL_ERROR`.
 - List endpoints/actions paginate: default 20, maximum 100.
 
 ## Unresolved decisions — ask, don't guess
 
-- `PERMISSIONS_MATRIX.md` is referenced by the API spec but does not exist; the role→permission mapping is only a baseline.
 - Open questions in `PRD.md` §16 and `USER_FLOWS.md` §15 (renewal start, freeze extension, multiple active memberships, checkout vs check-in, overpayment/credit, refund handling, duplicate criteria, blocking vs portal access, trainer visibility). Resolve with the user before implementing.
 
 ## Scope
 
-- MVP (Release 1) only: public site, auth/RBAC, dashboard, members, memberships, payments, manual attendance, enquiries, basic expenses, member portal, basic notifications/reports.
-- Not in the MVP: multi-branch, payroll, inventory, biometric/QR attendance, native apps, online payments, AI features, advanced accounting. Do not implement Release 2/3 items without explicit approval.
+- Initial release: public site, staff auth with simple role-based authorization, dashboard, members, memberships, payments, manual attendance, enquiries, basic expenses, and basic reports. The member portal is postponed until after the staff-only version.
+- Not in the initial release: multi-branch, payroll, inventory, biometric/QR attendance, native apps, online payments, AI features, advanced accounting, notifications/settings tables, full follow-up timeline. Do not implement Release 2/3 items without explicit approval.
 
 ## Documentation map
 
@@ -60,8 +72,11 @@
 - `PRD.md` — scope, requirements, acceptance criteria, open questions.
 - `USER_PERSONAS.md` / `USER_FLOWS.md` — roles and end-to-end journeys.
 - `SYSTEM_ARCHITECTURE.md` — modular monolith, layers, folder proposal.
-- `DATABASE_SCHEMA.md` — tables, constraints, indexes, Decimal/timezone rules.
-- `API_SPECIFICATION.md` — actions/handlers, cache strategy, errors, pagination, permission baseline.
+- `DATABASE_SCHEMA.md` — tables, constraints, indexes, Decimal/timezone rules, Prisma 8 conventions and workflow.
+- `API_SPECIFICATION.md` — actions/handlers, cache strategy, errors, pagination, permission summary.
+- `PERMISSIONS_MATRIX.md` — finalized v1 role-to-permission matrix and enforcement rules.
+- `DESIGN.md` — visual system, palette, typography and design decisions for the public site.
+- `PRODUCT.md` — product context and brand commitments.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

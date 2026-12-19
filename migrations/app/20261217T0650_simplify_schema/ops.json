@@ -1,0 +1,3211 @@
+[
+  {
+    "id": "dropConstraint.Attendance.Attendance_checkOutById_fkey",
+    "label": "Drop constraint \"Attendance_checkOutById_fkey\" on \"Attendance\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Attendance_checkOutById_fkey",
+        "table": "Attendance"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Attendance_checkOutById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Attendance_checkOutById_fkey",
+          "public",
+          "\"public\".\"Attendance\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Attendance_checkOutById_fkey\" on \"Attendance\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"Attendance_checkOutById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Attendance\" DROP CONSTRAINT \"Attendance_checkOutById_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Attendance_checkOutById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Attendance_checkOutById_fkey",
+          "public",
+          "\"public\".\"Attendance\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Attendance_checkOutById_fkey\" on \"Attendance\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.Enquiry.Enquiry_assignedToId_fkey",
+    "label": "Drop constraint \"Enquiry_assignedToId_fkey\" on \"Enquiry\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Enquiry_assignedToId_fkey",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Enquiry_assignedToId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Enquiry_assignedToId_fkey",
+          "public",
+          "\"public\".\"Enquiry\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Enquiry_assignedToId_fkey\" on \"Enquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"Enquiry_assignedToId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Enquiry\" DROP CONSTRAINT \"Enquiry_assignedToId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Enquiry_assignedToId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Enquiry_assignedToId_fkey",
+          "public",
+          "\"public\".\"Enquiry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Enquiry_assignedToId_fkey\" on \"Enquiry\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.Account",
+    "label": "Drop table \"Account\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Account"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Account\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Account\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Account\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"Account\"",
+        "sql": "DROP TABLE \"public\".\"Account\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Account\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Account\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Account\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.Attendance.Attendance_source_check_1d69ea74",
+    "label": "Drop check constraint \"Attendance_source_check_1d69ea74\" on \"Attendance\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Attendance_source_check_1d69ea74",
+        "table": "Attendance"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Attendance_source_check_1d69ea74\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Attendance_source_check_1d69ea74",
+          "public",
+          "\"public\".\"Attendance\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Attendance_source_check_1d69ea74\" on \"Attendance\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"Attendance_source_check_1d69ea74\"",
+        "sql": "ALTER TABLE \"public\".\"Attendance\" DROP CONSTRAINT \"Attendance_source_check_1d69ea74\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Attendance_source_check_1d69ea74\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Attendance_source_check_1d69ea74",
+          "public",
+          "\"public\".\"Attendance\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Attendance_source_check_1d69ea74\" on \"Attendance\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.Attendance.source",
+    "label": "Drop column \"source\" from \"Attendance\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "source",
+        "table": "Attendance"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"source\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Attendance",
+          "source"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"source\" on \"Attendance\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"source\"",
+        "sql": "ALTER TABLE \"public\".\"Attendance\" DROP COLUMN \"source\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"source\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Attendance",
+          "source"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"source\" on \"Attendance\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.Attendance.Attendance_checkOutById_idx_5c96f0a9",
+    "label": "Drop index \"Attendance_checkOutById_idx_5c96f0a9\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Attendance_checkOutById_idx_5c96f0a9",
+        "table": "Attendance"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Attendance_checkOutById_idx_5c96f0a9\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Attendance_checkOutById_idx_5c96f0a9\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Attendance_checkOutById_idx_5c96f0a9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"Attendance_checkOutById_idx_5c96f0a9\"",
+        "sql": "DROP INDEX \"public\".\"Attendance_checkOutById_idx_5c96f0a9\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Attendance_checkOutById_idx_5c96f0a9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Attendance_checkOutById_idx_5c96f0a9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Attendance_checkOutById_idx_5c96f0a9\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.Attendance.checkOutById",
+    "label": "Drop column \"checkOutById\" from \"Attendance\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "checkOutById",
+        "table": "Attendance"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"checkOutById\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Attendance",
+          "checkOutById"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"checkOutById\" on \"Attendance\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"checkOutById\"",
+        "sql": "ALTER TABLE \"public\".\"Attendance\" DROP COLUMN \"checkOutById\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"checkOutById\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Attendance",
+          "checkOutById"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"checkOutById\" on \"Attendance\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.AuditLog.ipAddress",
+    "label": "Drop column \"ipAddress\" from \"AuditLog\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "ipAddress",
+        "table": "AuditLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"ipAddress\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditLog",
+          "ipAddress"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"ipAddress\" on \"AuditLog\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"ipAddress\"",
+        "sql": "ALTER TABLE \"public\".\"AuditLog\" DROP COLUMN \"ipAddress\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"ipAddress\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditLog",
+          "ipAddress"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"ipAddress\" on \"AuditLog\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.Enquiry.Enquiry_assignedToId_idx_45a131c2",
+    "label": "Drop index \"Enquiry_assignedToId_idx_45a131c2\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Enquiry_assignedToId_idx_45a131c2",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Enquiry_assignedToId_idx_45a131c2\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_assignedToId_idx_45a131c2\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Enquiry_assignedToId_idx_45a131c2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"Enquiry_assignedToId_idx_45a131c2\"",
+        "sql": "DROP INDEX \"public\".\"Enquiry_assignedToId_idx_45a131c2\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Enquiry_assignedToId_idx_45a131c2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_assignedToId_idx_45a131c2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Enquiry_assignedToId_idx_45a131c2\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.Enquiry.assignedToId",
+    "label": "Drop column \"assignedToId\" from \"Enquiry\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "assignedToId",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"assignedToId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "assignedToId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"assignedToId\" on \"Enquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"assignedToId\"",
+        "sql": "ALTER TABLE \"public\".\"Enquiry\" DROP COLUMN \"assignedToId\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"assignedToId\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "assignedToId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"assignedToId\" on \"Enquiry\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.Enquiry.Enquiry_convertedMemberId_idx_34484503",
+    "label": "Drop index \"Enquiry_convertedMemberId_idx_34484503\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Enquiry_convertedMemberId_idx_34484503",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Enquiry_convertedMemberId_idx_34484503\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_convertedMemberId_idx_34484503\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Enquiry_convertedMemberId_idx_34484503\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"Enquiry_convertedMemberId_idx_34484503\"",
+        "sql": "DROP INDEX \"public\".\"Enquiry_convertedMemberId_idx_34484503\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Enquiry_convertedMemberId_idx_34484503\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_convertedMemberId_idx_34484503\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Enquiry_convertedMemberId_idx_34484503\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.Expense.Expense_category_check_440f3b98",
+    "label": "Drop check constraint \"Expense_category_check_440f3b98\" on \"Expense\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Expense_category_check_440f3b98",
+        "table": "Expense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Expense_category_check_440f3b98\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Expense_category_check_440f3b98",
+          "public",
+          "\"public\".\"Expense\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Expense_category_check_440f3b98\" on \"Expense\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"Expense_category_check_440f3b98\"",
+        "sql": "ALTER TABLE \"public\".\"Expense\" DROP CONSTRAINT \"Expense_category_check_440f3b98\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Expense_category_check_440f3b98\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Expense_category_check_440f3b98",
+          "public",
+          "\"public\".\"Expense\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Expense_category_check_440f3b98\" on \"Expense\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.Expense.Expense_paymentMethod_check_ad5f9bf6",
+    "label": "Drop check constraint \"Expense_paymentMethod_check_ad5f9bf6\" on \"Expense\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Expense_paymentMethod_check_ad5f9bf6",
+        "table": "Expense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Expense_paymentMethod_check_ad5f9bf6\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Expense_paymentMethod_check_ad5f9bf6",
+          "public",
+          "\"public\".\"Expense\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Expense_paymentMethod_check_ad5f9bf6\" on \"Expense\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"Expense_paymentMethod_check_ad5f9bf6\"",
+        "sql": "ALTER TABLE \"public\".\"Expense\" DROP CONSTRAINT \"Expense_paymentMethod_check_ad5f9bf6\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Expense_paymentMethod_check_ad5f9bf6\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Expense_paymentMethod_check_ad5f9bf6",
+          "public",
+          "\"public\".\"Expense\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Expense_paymentMethod_check_ad5f9bf6\" on \"Expense\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.Expense.paymentMethod",
+    "label": "Drop column \"paymentMethod\" from \"Expense\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "paymentMethod",
+        "table": "Expense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"paymentMethod\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Expense",
+          "paymentMethod"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"paymentMethod\" on \"Expense\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"paymentMethod\"",
+        "sql": "ALTER TABLE \"public\".\"Expense\" DROP COLUMN \"paymentMethod\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"paymentMethod\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Expense",
+          "paymentMethod"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"paymentMethod\" on \"Expense\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.Expense.receiptUrl",
+    "label": "Drop column \"receiptUrl\" from \"Expense\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "receiptUrl",
+        "table": "Expense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"receiptUrl\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Expense",
+          "receiptUrl"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"receiptUrl\" on \"Expense\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"receiptUrl\"",
+        "sql": "ALTER TABLE \"public\".\"Expense\" DROP COLUMN \"receiptUrl\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"receiptUrl\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Expense",
+          "receiptUrl"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"receiptUrl\" on \"Expense\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.FollowUp",
+    "label": "Drop table \"FollowUp\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "FollowUp"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"FollowUp\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FollowUp\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"FollowUp\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"FollowUp\"",
+        "sql": "DROP TABLE \"public\".\"FollowUp\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"FollowUp\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FollowUp\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"FollowUp\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.GymSetting",
+    "label": "Drop table \"GymSetting\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "GymSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"GymSetting\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"GymSetting\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"GymSetting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"GymSetting\"",
+        "sql": "DROP TABLE \"public\".\"GymSetting\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"GymSetting\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"GymSetting\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"GymSetting\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.Membership.Membership_endDate_idx_4a9a40fb",
+    "label": "Drop index \"Membership_endDate_idx_4a9a40fb\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Membership_endDate_idx_4a9a40fb",
+        "table": "Membership"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Membership_endDate_idx_4a9a40fb\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Membership_endDate_idx_4a9a40fb\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Membership_endDate_idx_4a9a40fb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"Membership_endDate_idx_4a9a40fb\"",
+        "sql": "DROP INDEX \"public\".\"Membership_endDate_idx_4a9a40fb\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Membership_endDate_idx_4a9a40fb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Membership_endDate_idx_4a9a40fb\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Membership_endDate_idx_4a9a40fb\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.Membership.Membership_status_idx_e98638ab",
+    "label": "Drop index \"Membership_status_idx_e98638ab\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Membership_status_idx_e98638ab",
+        "table": "Membership"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Membership_status_idx_e98638ab\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Membership_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Membership_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"Membership_status_idx_e98638ab\"",
+        "sql": "DROP INDEX \"public\".\"Membership_status_idx_e98638ab\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Membership_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Membership_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Membership_status_idx_e98638ab\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.Notification",
+    "label": "Drop table \"Notification\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Notification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Notification\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Notification\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Notification\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"Notification\"",
+        "sql": "DROP TABLE \"public\".\"Notification\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Notification\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Notification\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Notification\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.PasswordResetToken",
+    "label": "Drop table \"PasswordResetToken\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PasswordResetToken"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PasswordResetToken\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PasswordResetToken\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PasswordResetToken\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"PasswordResetToken\"",
+        "sql": "DROP TABLE \"public\".\"PasswordResetToken\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PasswordResetToken\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PasswordResetToken\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PasswordResetToken\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.Payment.Payment_method_check_7ddde409",
+    "label": "Drop check constraint \"Payment_method_check_7ddde409\" on \"Payment\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Payment_method_check_7ddde409",
+        "table": "Payment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Payment_method_check_7ddde409\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Payment_method_check_7ddde409",
+          "public",
+          "\"public\".\"Payment\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Payment_method_check_7ddde409\" on \"Payment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"Payment_method_check_7ddde409\"",
+        "sql": "ALTER TABLE \"public\".\"Payment\" DROP CONSTRAINT \"Payment_method_check_7ddde409\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Payment_method_check_7ddde409\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Payment_method_check_7ddde409",
+          "public",
+          "\"public\".\"Payment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Payment_method_check_7ddde409\" on \"Payment\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.RolePermission",
+    "label": "Drop table \"RolePermission\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "RolePermission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RolePermission\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RolePermission\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RolePermission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"RolePermission\"",
+        "sql": "DROP TABLE \"public\".\"RolePermission\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RolePermission\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"RolePermission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"RolePermission\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.Permission",
+    "label": "Drop table \"Permission\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Permission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Permission\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Permission\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Permission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"Permission\"",
+        "sql": "DROP TABLE \"public\".\"Permission\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Permission\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Permission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Permission\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.Session",
+    "label": "Drop table \"Session\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Session"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Session\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Session\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Session\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"Session\"",
+        "sql": "DROP TABLE \"public\".\"Session\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Session\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Session\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Session\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.User.User_status_check_56c81764",
+    "label": "Drop check constraint \"User_status_check_56c81764\" on \"User\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "User_status_check_56c81764",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"User_status_check_56c81764\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_status_check_56c81764",
+          "public",
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"User_status_check_56c81764\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"User_status_check_56c81764\"",
+        "sql": "ALTER TABLE \"public\".\"User\" DROP CONSTRAINT \"User_status_check_56c81764\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"User_status_check_56c81764\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_status_check_56c81764",
+          "public",
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"User_status_check_56c81764\" on \"User\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.User.emailVerified",
+    "label": "Drop column \"emailVerified\" from \"User\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "emailVerified",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"emailVerified\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "emailVerified"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"emailVerified\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"emailVerified\"",
+        "sql": "ALTER TABLE \"public\".\"User\" DROP COLUMN \"emailVerified\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"emailVerified\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "emailVerified"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"emailVerified\" on \"User\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.User.image",
+    "label": "Drop column \"image\" from \"User\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "image",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"image\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "image"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"image\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"image\"",
+        "sql": "ALTER TABLE \"public\".\"User\" DROP COLUMN \"image\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"image\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "image"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"image\" on \"User\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.User.User_status_idx_e98638ab",
+    "label": "Drop index \"User_status_idx_e98638ab\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "User_status_idx_e98638ab",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"User_status_idx_e98638ab\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"User_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"User_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"User_status_idx_e98638ab\"",
+        "sql": "DROP INDEX \"public\".\"User_status_idx_e98638ab\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"User_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"User_status_idx_e98638ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"User_status_idx_e98638ab\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.User.status",
+    "label": "Drop column \"status\" from \"User\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "status",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"status\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "status"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"status\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"status\"",
+        "sql": "ALTER TABLE \"public\".\"User\" DROP COLUMN \"status\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"status\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "status"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"status\" on \"User\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.UserRole",
+    "label": "Drop table \"UserRole\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "UserRole"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"UserRole\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserRole\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"UserRole\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"UserRole\"",
+        "sql": "DROP TABLE \"public\".\"UserRole\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"UserRole\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserRole\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"UserRole\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.Role",
+    "label": "Drop table \"Role\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Role"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Role\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Role\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Role\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"Role\"",
+        "sql": "DROP TABLE \"public\".\"Role\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Role\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Role\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Role\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.VerificationToken",
+    "label": "Drop table \"VerificationToken\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "VerificationToken"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"VerificationToken\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VerificationToken\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"VerificationToken\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"VerificationToken\"",
+        "sql": "DROP TABLE \"public\".\"VerificationToken\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"VerificationToken\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VerificationToken\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"VerificationToken\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Enquiry.followUpAt",
+    "label": "Add column \"followUpAt\" to \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "followUpAt",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"followUpAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "followUpAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"followUpAt\" on \"Enquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"followUpAt\"",
+        "sql": "ALTER TABLE \"public\".\"Enquiry\" ADD COLUMN \"followUpAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"followUpAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "followUpAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"followUpAt\" on \"Enquiry\""
+        }
+      },
+      {
+        "description": "verify column \"followUpAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "followUpAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Enquiry.interest",
+    "label": "Add column \"interest\" to \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "interest",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"interest\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "interest"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"interest\" on \"Enquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"interest\"",
+        "sql": "ALTER TABLE \"public\".\"Enquiry\" ADD COLUMN \"interest\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"interest\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "interest"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"interest\" on \"Enquiry\""
+        }
+      },
+      {
+        "description": "verify column \"interest\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "interest",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Enquiry.kind",
+    "label": "Add column \"kind\" to \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "kind",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"kind\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "kind"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"kind\" on \"Enquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"kind\"",
+        "sql": "ALTER TABLE \"public\".\"Enquiry\" ADD COLUMN \"kind\" text DEFAULT 'ENQUIRY' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"kind\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "kind"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"kind\" on \"Enquiry\""
+        }
+      },
+      {
+        "description": "verify column \"kind\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "kind",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"kind\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "kind",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Enquiry.notes",
+    "label": "Add column \"notes\" to \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "notes",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"notes\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "notes"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"notes\" on \"Enquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"notes\"",
+        "sql": "ALTER TABLE \"public\".\"Enquiry\" ADD COLUMN \"notes\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"notes\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "notes"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"notes\" on \"Enquiry\""
+        }
+      },
+      {
+        "description": "verify column \"notes\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "notes",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Enquiry.preferredTime",
+    "label": "Add column \"preferredTime\" to \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "preferredTime",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"preferredTime\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "preferredTime"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"preferredTime\" on \"Enquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"preferredTime\"",
+        "sql": "ALTER TABLE \"public\".\"Enquiry\" ADD COLUMN \"preferredTime\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"preferredTime\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "preferredTime"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"preferredTime\" on \"Enquiry\""
+        }
+      },
+      {
+        "description": "verify column \"preferredTime\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "preferredTime",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.isActive",
+    "label": "Add column \"isActive\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "isActive",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"isActive\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "isActive"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"isActive\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"isActive\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"isActive\" bool DEFAULT true NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"isActive\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "isActive"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"isActive\" on \"User\""
+        }
+      },
+      {
+        "description": "verify column \"isActive\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "isActive",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"isActive\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "isActive",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterType.AuditLog.entityId",
+    "label": "Alter type of \"AuditLog\".\"entityId\" to uuid",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "entityId",
+        "table": "AuditLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"entityId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditLog",
+          "entityId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"entityId\" on \"AuditLog\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "alter type of \"entityId\" to uuid",
+        "sql": "ALTER TABLE \"public\".\"AuditLog\" ALTER COLUMN \"entityId\" TYPE uuid USING \"entityId\"::uuid",
+        "meta": {
+          "convertedColumn": {
+            "table": "AuditLog",
+            "column": "entityId",
+            "by": "cast"
+          }
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"entityId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "AuditLog",
+          "entityId",
+          "uuid"
+        ]
+      }
+    ],
+    "meta": {
+      "warning": "TABLE_REWRITE"
+    }
+  },
+  {
+    "id": "setDefault.Enquiry.source",
+    "label": "Set default on \"Enquiry\".\"source\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "source",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"source\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Enquiry",
+          "source"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"source\" on \"Enquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set default on \"source\"",
+        "sql": "ALTER TABLE \"public\".\"Enquiry\" ALTER COLUMN \"source\" SET DEFAULT 'WEBSITE'"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "alterNullability.setNotNull.User.passwordHash",
+    "label": "Set NOT NULL on \"User\".\"passwordHash\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "passwordHash",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"passwordHash\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "passwordHash"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"passwordHash\" on \"User\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"passwordHash\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"User\" WHERE \"passwordHash\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "User",
+            "column": "passwordHash",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"passwordHash\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ALTER COLUMN \"passwordHash\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"passwordHash\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "passwordHash",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.User.role",
+    "label": "Add column role to User",
+    "summary": "Adds column role to table User",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "role",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"role\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "role"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"role\" on \"User\""
+        }
+      },
+      {
+        "description": "ensure table \"User\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"User\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "User",
+            "column": "role",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"role\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"role\" text NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"role\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "role"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"role\" on \"User\""
+        }
+      },
+      {
+        "description": "verify column \"role\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "role",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"role\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "role",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "removeStoredValue.Expense.category.CLEANING",
+    "label": "Remove value \"CLEANING\" from column \"category\" of \"Expense\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "category",
+        "table": "Expense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"category\" of \"Expense\" takes NULL, or no row holds \"CLEANING\" in it",
+        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $2 AND column_name = $3 AND is_nullable = 'YES') OR NOT EXISTS (SELECT 1 FROM \"public\".\"Expense\" WHERE \"category\" = $1) AS result",
+        "params": [
+          "CLEANING",
+          "Expense",
+          "category"
+        ],
+        "meta": {
+          "rowsHoldingValue": {
+            "enumValue": {
+              "namespaceId": "public",
+              "enum": "ExpenseCategory",
+              "member": "CLEANING"
+            },
+            "value": "CLEANING",
+            "codecRef": {
+              "codecId": "pg/text@1"
+            },
+            "table": "Expense",
+            "column": "category",
+            "storedValue": "CLEANING"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "remove value \"CLEANING\" from column \"category\"",
+        "sql": "UPDATE \"public\".\"Expense\" SET \"category\" = NULL WHERE \"category\" = $1",
+        "params": [
+          "CLEANING"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify no row of \"Expense\" holds value \"CLEANING\" in column \"category\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM \"public\".\"Expense\" WHERE \"category\" = $1) AS result",
+        "params": [
+          "CLEANING"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "removeStoredValue.Payment.method.OTHER",
+    "label": "Remove value \"OTHER\" from column \"method\" of \"Payment\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "method",
+        "table": "Payment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"method\" of \"Payment\" takes NULL, or no row holds \"OTHER\" in it",
+        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $2 AND column_name = $3 AND is_nullable = 'YES') OR NOT EXISTS (SELECT 1 FROM \"public\".\"Payment\" WHERE \"method\" = $1) AS result",
+        "params": [
+          "OTHER",
+          "Payment",
+          "method"
+        ],
+        "meta": {
+          "rowsHoldingValue": {
+            "enumValue": {
+              "namespaceId": "public",
+              "enum": "PaymentMethod",
+              "member": "OTHER"
+            },
+            "value": "OTHER",
+            "codecRef": {
+              "codecId": "pg/text@1"
+            },
+            "table": "Payment",
+            "column": "method",
+            "storedValue": "OTHER"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "remove value \"OTHER\" from column \"method\"",
+        "sql": "UPDATE \"public\".\"Payment\" SET \"method\" = NULL WHERE \"method\" = $1",
+        "params": [
+          "OTHER"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify no row of \"Payment\" holds value \"OTHER\" in column \"method\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM \"public\".\"Payment\" WHERE \"method\" = $1) AS result",
+        "params": [
+          "OTHER"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Attendance.Attendance_checkout_after_checkin_c0e018ed",
+    "label": "Add check constraint \"Attendance_checkout_after_checkin_c0e018ed\" on \"Attendance\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Attendance_checkout_after_checkin_c0e018ed",
+        "table": "Attendance"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Attendance_checkout_after_checkin_c0e018ed\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Attendance_checkout_after_checkin_c0e018ed",
+          "public",
+          "\"public\".\"Attendance\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Attendance_checkout_after_checkin_c0e018ed\" on \"Attendance\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Attendance_checkout_after_checkin_c0e018ed\"",
+        "sql": "ALTER TABLE \"public\".\"Attendance\" ADD CONSTRAINT \"Attendance_checkout_after_checkin_c0e018ed\" CHECK (\"checkOutAt\" IS NULL OR \"checkOutAt\" >= \"checkInAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Attendance_checkout_after_checkin_c0e018ed\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Attendance_checkout_after_checkin_c0e018ed",
+          "public",
+          "\"public\".\"Attendance\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Enquiry.Enquiry_kind_check_e0b9b0dc",
+    "label": "Add check constraint \"Enquiry_kind_check_e0b9b0dc\" on \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Enquiry_kind_check_e0b9b0dc",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Enquiry_kind_check_e0b9b0dc\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Enquiry_kind_check_e0b9b0dc",
+          "public",
+          "\"public\".\"Enquiry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Enquiry_kind_check_e0b9b0dc\" on \"Enquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Enquiry_kind_check_e0b9b0dc\"",
+        "sql": "ALTER TABLE \"public\".\"Enquiry\" ADD CONSTRAINT \"Enquiry_kind_check_e0b9b0dc\" CHECK (\"kind\" IN ('ENQUIRY', 'FREE_TRIAL'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Enquiry_kind_check_e0b9b0dc\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Enquiry_kind_check_e0b9b0dc",
+          "public",
+          "\"public\".\"Enquiry\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Enquiry.Enquiry_convertedMemberId_key",
+    "label": "Add unique constraint on \"Enquiry\" (convertedMemberId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Enquiry_convertedMemberId_key",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Enquiry_convertedMemberId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Enquiry_convertedMemberId_key",
+          "public",
+          "\"public\".\"Enquiry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Enquiry_convertedMemberId_key\" on \"Enquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Enquiry_convertedMemberId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Enquiry\" ADD CONSTRAINT \"Enquiry_convertedMemberId_key\" UNIQUE (\"convertedMemberId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Enquiry_convertedMemberId_key\" exists on (convertedMemberId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Enquiry_convertedMemberId_key",
+          "public",
+          "\"public\".\"Enquiry\"",
+          "u",
+          "[\"convertedMemberId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Expense.Expense_amount_positive_ed0d10ac",
+    "label": "Add check constraint \"Expense_amount_positive_ed0d10ac\" on \"Expense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Expense_amount_positive_ed0d10ac",
+        "table": "Expense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Expense_amount_positive_ed0d10ac\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Expense_amount_positive_ed0d10ac",
+          "public",
+          "\"public\".\"Expense\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Expense_amount_positive_ed0d10ac\" on \"Expense\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Expense_amount_positive_ed0d10ac\"",
+        "sql": "ALTER TABLE \"public\".\"Expense\" ADD CONSTRAINT \"Expense_amount_positive_ed0d10ac\" CHECK (\"amount\" > 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Expense_amount_positive_ed0d10ac\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Expense_amount_positive_ed0d10ac",
+          "public",
+          "\"public\".\"Expense\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Expense.Expense_category_check_227d7912",
+    "label": "Add check constraint \"Expense_category_check_227d7912\" on \"Expense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Expense_category_check_227d7912",
+        "table": "Expense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Expense_category_check_227d7912\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Expense_category_check_227d7912",
+          "public",
+          "\"public\".\"Expense\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Expense_category_check_227d7912\" on \"Expense\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Expense_category_check_227d7912\"",
+        "sql": "ALTER TABLE \"public\".\"Expense\" ADD CONSTRAINT \"Expense_category_check_227d7912\" CHECK (\"category\" IN ('RENT', 'UTILITIES', 'EQUIPMENT', 'MAINTENANCE', 'SALARIES', 'MARKETING', 'OTHER'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Expense_category_check_227d7912\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Expense_category_check_227d7912",
+          "public",
+          "\"public\".\"Expense\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Membership.Membership_agreed_price_nonnegative_da327ef7",
+    "label": "Add check constraint \"Membership_agreed_price_nonnegative_da327ef7\" on \"Membership\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Membership_agreed_price_nonnegative_da327ef7",
+        "table": "Membership"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Membership_agreed_price_nonnegative_da327ef7\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Membership_agreed_price_nonnegative_da327ef7",
+          "public",
+          "\"public\".\"Membership\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Membership_agreed_price_nonnegative_da327ef7\" on \"Membership\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Membership_agreed_price_nonnegative_da327ef7\"",
+        "sql": "ALTER TABLE \"public\".\"Membership\" ADD CONSTRAINT \"Membership_agreed_price_nonnegative_da327ef7\" CHECK (\"agreedPrice\" >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Membership_agreed_price_nonnegative_da327ef7\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Membership_agreed_price_nonnegative_da327ef7",
+          "public",
+          "\"public\".\"Membership\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Membership.Membership_date_range_e041dc87",
+    "label": "Add check constraint \"Membership_date_range_e041dc87\" on \"Membership\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Membership_date_range_e041dc87",
+        "table": "Membership"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Membership_date_range_e041dc87\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Membership_date_range_e041dc87",
+          "public",
+          "\"public\".\"Membership\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Membership_date_range_e041dc87\" on \"Membership\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Membership_date_range_e041dc87\"",
+        "sql": "ALTER TABLE \"public\".\"Membership\" ADD CONSTRAINT \"Membership_date_range_e041dc87\" CHECK (\"endDate\" > \"startDate\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Membership_date_range_e041dc87\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Membership_date_range_e041dc87",
+          "public",
+          "\"public\".\"Membership\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.MembershipFreeze.MembershipFreeze_date_range_5299bb00",
+    "label": "Add check constraint \"MembershipFreeze_date_range_5299bb00\" on \"MembershipFreeze\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "MembershipFreeze_date_range_5299bb00",
+        "table": "MembershipFreeze"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"MembershipFreeze_date_range_5299bb00\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MembershipFreeze_date_range_5299bb00",
+          "public",
+          "\"public\".\"MembershipFreeze\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"MembershipFreeze_date_range_5299bb00\" on \"MembershipFreeze\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"MembershipFreeze_date_range_5299bb00\"",
+        "sql": "ALTER TABLE \"public\".\"MembershipFreeze\" ADD CONSTRAINT \"MembershipFreeze_date_range_5299bb00\" CHECK (\"endDate\" IS NULL OR \"endDate\" >= \"startDate\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"MembershipFreeze_date_range_5299bb00\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "MembershipFreeze_date_range_5299bb00",
+          "public",
+          "\"public\".\"MembershipFreeze\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.MembershipPlan.MembershipPlan_duration_positive_539c34ff",
+    "label": "Add check constraint \"MembershipPlan_duration_positive_539c34ff\" on \"MembershipPlan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "MembershipPlan_duration_positive_539c34ff",
+        "table": "MembershipPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"MembershipPlan_duration_positive_539c34ff\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MembershipPlan_duration_positive_539c34ff",
+          "public",
+          "\"public\".\"MembershipPlan\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"MembershipPlan_duration_positive_539c34ff\" on \"MembershipPlan\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"MembershipPlan_duration_positive_539c34ff\"",
+        "sql": "ALTER TABLE \"public\".\"MembershipPlan\" ADD CONSTRAINT \"MembershipPlan_duration_positive_539c34ff\" CHECK (\"durationValue\" > 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"MembershipPlan_duration_positive_539c34ff\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "MembershipPlan_duration_positive_539c34ff",
+          "public",
+          "\"public\".\"MembershipPlan\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.MembershipPlan.MembershipPlan_price_nonnegative_0b66b9e8",
+    "label": "Add check constraint \"MembershipPlan_price_nonnegative_0b66b9e8\" on \"MembershipPlan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "MembershipPlan_price_nonnegative_0b66b9e8",
+        "table": "MembershipPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"MembershipPlan_price_nonnegative_0b66b9e8\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MembershipPlan_price_nonnegative_0b66b9e8",
+          "public",
+          "\"public\".\"MembershipPlan\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"MembershipPlan_price_nonnegative_0b66b9e8\" on \"MembershipPlan\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"MembershipPlan_price_nonnegative_0b66b9e8\"",
+        "sql": "ALTER TABLE \"public\".\"MembershipPlan\" ADD CONSTRAINT \"MembershipPlan_price_nonnegative_0b66b9e8\" CHECK (\"price\" >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"MembershipPlan_price_nonnegative_0b66b9e8\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "MembershipPlan_price_nonnegative_0b66b9e8",
+          "public",
+          "\"public\".\"MembershipPlan\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Payment.Payment_amount_positive_ed0d10ac",
+    "label": "Add check constraint \"Payment_amount_positive_ed0d10ac\" on \"Payment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Payment_amount_positive_ed0d10ac",
+        "table": "Payment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Payment_amount_positive_ed0d10ac\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Payment_amount_positive_ed0d10ac",
+          "public",
+          "\"public\".\"Payment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Payment_amount_positive_ed0d10ac\" on \"Payment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Payment_amount_positive_ed0d10ac\"",
+        "sql": "ALTER TABLE \"public\".\"Payment\" ADD CONSTRAINT \"Payment_amount_positive_ed0d10ac\" CHECK (\"amount\" > 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Payment_amount_positive_ed0d10ac\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Payment_amount_positive_ed0d10ac",
+          "public",
+          "\"public\".\"Payment\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Payment.Payment_method_check_02ab1ec9",
+    "label": "Add check constraint \"Payment_method_check_02ab1ec9\" on \"Payment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Payment_method_check_02ab1ec9",
+        "table": "Payment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Payment_method_check_02ab1ec9\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Payment_method_check_02ab1ec9",
+          "public",
+          "\"public\".\"Payment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Payment_method_check_02ab1ec9\" on \"Payment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Payment_method_check_02ab1ec9\"",
+        "sql": "ALTER TABLE \"public\".\"Payment\" ADD CONSTRAINT \"Payment_method_check_02ab1ec9\" CHECK (\"method\" IN ('CASH', 'BANK_TRANSFER', 'JAZZCASH', 'EASYPAISA'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Payment_method_check_02ab1ec9\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Payment_method_check_02ab1ec9",
+          "public",
+          "\"public\".\"Payment\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.PaymentRefund.PaymentRefund_amount_positive_ed0d10ac",
+    "label": "Add check constraint \"PaymentRefund_amount_positive_ed0d10ac\" on \"PaymentRefund\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "PaymentRefund_amount_positive_ed0d10ac",
+        "table": "PaymentRefund"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PaymentRefund_amount_positive_ed0d10ac\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PaymentRefund_amount_positive_ed0d10ac",
+          "public",
+          "\"public\".\"PaymentRefund\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PaymentRefund_amount_positive_ed0d10ac\" on \"PaymentRefund\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"PaymentRefund_amount_positive_ed0d10ac\"",
+        "sql": "ALTER TABLE \"public\".\"PaymentRefund\" ADD CONSTRAINT \"PaymentRefund_amount_positive_ed0d10ac\" CHECK (\"amount\" > 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"PaymentRefund_amount_positive_ed0d10ac\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "PaymentRefund_amount_positive_ed0d10ac",
+          "public",
+          "\"public\".\"PaymentRefund\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.User.User_role_check_b8159830",
+    "label": "Add check constraint \"User_role_check_b8159830\" on \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "User_role_check_b8159830",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"User_role_check_b8159830\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_role_check_b8159830",
+          "public",
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"User_role_check_b8159830\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"User_role_check_b8159830\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD CONSTRAINT \"User_role_check_b8159830\" CHECK (\"role\" IN ('OWNER', 'MANAGER', 'RECEPTIONIST', 'TRAINER'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"User_role_check_b8159830\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "User_role_check_b8159830",
+          "public",
+          "\"public\".\"User\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Enquiry.Enquiry_createdAt_idx_9575dbd7",
+    "label": "Create index \"Enquiry_createdAt_idx_9575dbd7\" on \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Enquiry_createdAt_idx_9575dbd7",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Enquiry_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Enquiry_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Enquiry_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"Enquiry_createdAt_idx_9575dbd7\" ON \"public\".\"Enquiry\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Enquiry_createdAt_idx_9575dbd7\" exists on \"Enquiry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"Enquiry\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Enquiry.Enquiry_followUpAt_idx_99c7bd51",
+    "label": "Create index \"Enquiry_followUpAt_idx_99c7bd51\" on \"Enquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Enquiry_followUpAt_idx_99c7bd51",
+        "table": "Enquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Enquiry_followUpAt_idx_99c7bd51\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_followUpAt_idx_99c7bd51\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Enquiry_followUpAt_idx_99c7bd51\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Enquiry_followUpAt_idx_99c7bd51\"",
+        "sql": "CREATE INDEX \"Enquiry_followUpAt_idx_99c7bd51\" ON \"public\".\"Enquiry\" (\"followUpAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Enquiry_followUpAt_idx_99c7bd51\" exists on \"Enquiry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Enquiry_followUpAt_idx_99c7bd51\"",
+          "i",
+          "I",
+          "\"public\".\"Enquiry\"",
+          "btree",
+          "[\"followUpAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Expense.Expense_category_idx_f2600f8e",
+    "label": "Create index \"Expense_category_idx_f2600f8e\" on \"Expense\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Expense_category_idx_f2600f8e",
+        "table": "Expense"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Expense_category_idx_f2600f8e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Expense_category_idx_f2600f8e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Expense_category_idx_f2600f8e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Expense_category_idx_f2600f8e\"",
+        "sql": "CREATE INDEX \"Expense_category_idx_f2600f8e\" ON \"public\".\"Expense\" (\"category\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Expense_category_idx_f2600f8e\" exists on \"Expense\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Expense_category_idx_f2600f8e\"",
+          "i",
+          "I",
+          "\"public\".\"Expense\"",
+          "btree",
+          "[\"category\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Member.Member_email_idx_46df9cad",
+    "label": "Create index \"Member_email_idx_46df9cad\" on \"Member\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Member_email_idx_46df9cad",
+        "table": "Member"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Member_email_idx_46df9cad\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Member_email_idx_46df9cad\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Member_email_idx_46df9cad\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Member_email_idx_46df9cad\"",
+        "sql": "CREATE INDEX \"Member_email_idx_46df9cad\" ON \"public\".\"Member\" (\"email\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Member_email_idx_46df9cad\" exists on \"Member\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Member_email_idx_46df9cad\"",
+          "i",
+          "I",
+          "\"public\".\"Member\"",
+          "btree",
+          "[\"email\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Membership.Membership_status_endDate_idx_8842a65b",
+    "label": "Create index \"Membership_status_endDate_idx_8842a65b\" on \"Membership\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Membership_status_endDate_idx_8842a65b",
+        "table": "Membership"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Membership_status_endDate_idx_8842a65b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Membership_status_endDate_idx_8842a65b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Membership_status_endDate_idx_8842a65b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Membership_status_endDate_idx_8842a65b\"",
+        "sql": "CREATE INDEX \"Membership_status_endDate_idx_8842a65b\" ON \"public\".\"Membership\" (\"status\", \"endDate\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Membership_status_endDate_idx_8842a65b\" exists on \"Membership\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Membership_status_endDate_idx_8842a65b\"",
+          "i",
+          "I",
+          "\"public\".\"Membership\"",
+          "btree",
+          "[\"status\",\"endDate\"]"
+        ]
+      }
+    ]
+  }
+]

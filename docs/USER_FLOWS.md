@@ -22,15 +22,14 @@ These flows are based on the hypothetical business requirements defined in `BUSI
 
 ## 2. Main Application Areas
 
-The platform consists of three main application areas.
+The initial release (v1) consists of two main application areas.
 
 | Application          | Users                                 | Purpose                                |
 | -------------------- | ------------------------------------- | -------------------------------------- |
 | Public Website       | Visitors                              | Discover the gym and submit enquiries  |
 | Management Dashboard | Owner, Manager, Receptionist, Trainer | Manage gym operations                  |
-| Member Portal        | Members                               | Access personal membership information |
 
-All three areas communicate with the same backend and use a shared database.
+The member portal is deferred to a future release. Both v1 areas communicate with the same backend and use a shared database.
 
 ---
 
@@ -49,7 +48,7 @@ All three areas communicate with the same backend and use a shared database.
 3. User submits the form.
 4. System validates the credentials.
 5. System verifies that the account is active.
-6. System creates an authenticated session.
+6. System issues an authenticated JWT session.
 7. System determines the user's role.
 8. User is redirected to the appropriate dashboard.
 
@@ -67,43 +66,23 @@ All three areas communicate with the same backend and use a shared database.
 
 **Forgot password:**
 
-1. User selects Forgot Password.
-2. User enters their email address.
-3. System sends a password-reset link if the account is eligible.
-4. User opens the link.
-5. User enters a new password.
-6. System validates and updates the password.
-7. User can log in using the new password.
+Password reset and email verification are postponed to a future release. In v1, an Owner resets a staff password administratively.
 
 ### Important Rules
 
+- Staff accounts are created by an Owner; there is no public signup.
 - Users must not access protected pages without authentication.
 - Role permissions must be checked on the backend.
 - Passwords must never be stored in plain text.
+- Disabled staff accounts must be rejected at login and on the next authenticated request.
 
 ---
 
-## 3.2 Member Login
+## 3.2 Member Login (Deferred — not in v1)
 
-**Actor:** Member
+The member portal and member login are postponed to a future release. The initial application is staff-only; staff create and manage member records without a member login account.
 
-**Goal:** Access the personal member portal.
-
-### Flow
-
-1. Member opens the member login page.
-2. Member enters login credentials.
-3. System validates credentials.
-4. System verifies that the account is active.
-5. System creates an authenticated session.
-6. Member is redirected to the member dashboard.
-7. The dashboard displays the member's own information.
-
-### Important Rules
-
-- Members must only access their own records.
-- Members must not access management routes.
-- Member accounts must not inherit staff permissions.
+When the member portal is introduced, members must only access their own records and must not inherit staff permissions.
 
 ---
 
@@ -187,7 +166,7 @@ A new member record is available for membership assignment.
 
 - Information must depend on the user's permissions.
 - Trainers should only see information relevant to their responsibilities.
-- Members must use the member portal to access their own profile.
+- The member portal is deferred; staff manage member profiles in v1.
 
 ---
 
@@ -416,11 +395,11 @@ The system must not mark the membership as fully paid.
 
 ## 6.3 View Payment History
 
-**Actor:** Owner, Manager, Receptionist; Member for their own records
+**Actor:** Owner, Manager, Receptionist
 
 ### Flow
 
-1. User opens a member profile or member portal.
+1. User opens a member profile.
 2. User navigates to Payments.
 3. System retrieves relevant payment records.
 4. System displays payment dates, amounts, methods, and related membership information.
@@ -428,7 +407,6 @@ The system must not mark the membership as fully paid.
 
 ### Important Rules
 
-- Members can only see their own payment records.
 - Payment history must be preserved.
 - Refunds and adjustments must be clearly distinguishable from ordinary payments.
 
@@ -695,7 +673,9 @@ The system must not mark the membership as fully paid.
 
 ---
 
-# 10. Member Portal Flows
+# 10. Member Portal Flows (Deferred — not in v1)
+
+The flows in this section are retained as future scope. V1 is staff-only.
 
 ## 10.1 View Membership Information
 
@@ -778,7 +758,7 @@ The system must not mark the membership as fully paid.
 
 # 12. Cross-Application Data Flows
 
-The following examples explain how information moves between the public website, management dashboard, member portal, backend, and database.
+The following examples explain how information moves between the public website, management dashboard, backend, and database.
 
 ## 12.1 Website Enquiry to Member
 
@@ -800,7 +780,7 @@ Database: Member Created
 ↓
 Assign Membership
 ↓
-Member Portal Access</escape>
+Membership Active and Receipt Printed</escape>
 
 ## 12.2 Membership Payment
 
@@ -822,7 +802,7 @@ Calculate Outstanding Balance
 ↓
 Generate Receipt
 ↓
-Updated Member Portal</escape>
+Updated Member Record</escape>
 
 ## 12.3 Attendance Check-In
 
@@ -840,7 +820,7 @@ Create Attendance Record
 ↓
 Update Attendance History
 ↓
-Dashboard and Member Portal</escape>
+Dashboard and Member History</escape>
 
 ---
 
@@ -862,7 +842,6 @@ The application must handle unexpected situations clearly.
 | Inactive user                    | Deny login                                  |
 | Database failure                 | Show a safe error and avoid partial updates |
 | Missing member record            | Show a not-found message                    |
-| Expired password-reset link      | Reject the link and allow a new request     |
 
 ---
 
@@ -886,7 +865,8 @@ The application must handle unexpected situations clearly.
 | Enquiry follow-up           | MVP       | High     |
 | Enquiry conversion          | MVP       | High     |
 | Owner dashboard             | MVP       | High     |
-| Member portal               | MVP       | High     |
+| Member portal               | Release 2 | High     |
+| Password reset              | Release 2 | Medium   |
 | Expense recording           | MVP       | Medium   |
 | QR attendance               | Release 2 | Medium   |
 | Trainer management          | Release 2 | Medium   |
@@ -906,9 +886,9 @@ Some workflow details need explicit business decisions before we implement them:
 3. **Attendance:** Should members be checked out, or is recording check-in sufficient for the MVP?
 4. **Payment balance:** Can staff record an overpayment as member credit, or should it be rejected?
 5. **Refunds:** Should refunds reduce the amount paid against the membership or be handled as separate financial adjustments?
-6. **Member access:** Should staff create member accounts manually, or should members receive an invitation?
+6. **Member access:** The member portal is postponed to a future release; v1 is staff-only. When introduced, decide whether staff create member accounts or send invitations.
 7. **Duplicate records:** Which fields should trigger a duplicate warning: phone, email, or both?
-8. **Member status:** Should blocking a member automatically prevent portal login as well as gym check-in?
+8. **Member status:** Blocking a member prevents gym check-in in v1; when the member portal is introduced, it must also prevent portal login.
 
 These decisions will affect the database model and backend business logic.
 
