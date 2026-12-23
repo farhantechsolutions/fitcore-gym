@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { PublicHeader } from "@/components/layout/public-header";
 import { PublicFooter } from "@/components/layout/public-footer";
-import { MotionEnhancements } from "@/components/motion/motion-enhancements";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
@@ -17,7 +16,6 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <PublicFooter />
-      <MotionEnhancements />
     </div>
   );
 }
