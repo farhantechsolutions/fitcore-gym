@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, type FormEvent } from "react";
+import { Loader2Icon } from "lucide-react";
 import { ArrowRight } from "@/components/ui/icons";
 import { loginAction } from "@/modules/auth/auth.actions";
 import {
@@ -155,7 +156,12 @@ export function LoginForm({ callbackUrl, initialError }: LoginFormProps) {
         disabled={isPending}
         className="label-face inline-flex w-full items-center justify-between border border-ink bg-ink px-5 py-4 text-paper transition-colors hover:border-brick hover:bg-brick disabled:cursor-not-allowed disabled:opacity-70"
       >
-        {isPending ? "Signing in…" : "Sign in"}
+        <span className="inline-flex items-center gap-2">
+          {isPending ? (
+            <Loader2Icon aria-hidden="true" className="h-4 w-4 animate-spin" />
+          ) : null}
+          {isPending ? "Signing in…" : "Sign in"}
+        </span>
         <ArrowRight className="h-4 w-4" />
       </button>
     </form>

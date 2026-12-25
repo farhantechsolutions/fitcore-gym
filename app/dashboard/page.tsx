@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ArrowUpRight } from "@/components/ui/icons";
 import {
   ROLE_PERMISSIONS,
   hasPermission,
@@ -30,6 +32,7 @@ export default async function DashboardPage() {
 
   const permissionCount = ROLE_PERMISSIONS[actor.role].size;
   const firstName = actor.name.trim().split(/\s+/)[0] || actor.name;
+  const canReadStaff = hasPermission(actor.role, "staff.read");
 
   return (
     <>
@@ -41,8 +44,9 @@ export default async function DashboardPage() {
               Good to see you, {firstName}.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-paper/75">
-              You are signed in as {ROLE_LABELS[actor.role]}. Operations
-              modules will appear here as they are built.
+              You are signed in as {ROLE_LABELS[actor.role]}. Use the
+              navigation to open the operations modules available to your
+              role.
             </p>
           </div>
           <div className="lg:col-span-3 lg:text-right">
@@ -103,9 +107,29 @@ export default async function DashboardPage() {
               </li>
             </ul>
           </div>
+          {canReadStaff ? (
+            <Link
+              href="/dashboard/staff"
+              className="group mt-6 flex items-center justify-between gap-4 border border-ink p-5 transition-colors hover:border-brick hover:bg-brick hover:text-paper"
+            >
+              <span>
+                <span className="label-face block text-brick group-hover:text-paper/70">
+                  Live module
+                </span>
+                <span className="display-face mt-2 block text-2xl">
+                  Staff
+                </span>
+                <span className="mt-2 block text-sm leading-6 text-muted group-hover:text-paper/80">
+                  Create accounts, assign roles, reset passwords, and manage
+                  dashboard access.
+                </span>
+              </span>
+              <ArrowUpRight className="h-5 w-5 shrink-0" />
+            </Link>
+          ) : null}
           <p className="mt-6 text-sm leading-6 text-muted">
-            Next up: staff management, members, memberships, payments,
-            attendance, enquiries, expenses, and reports.
+            Coming next: members, memberships, payments, attendance, enquiries,
+            expenses, and reports.
           </p>
         </div>
       </section>

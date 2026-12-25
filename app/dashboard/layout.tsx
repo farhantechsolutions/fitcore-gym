@@ -1,16 +1,36 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import {
+  DashboardNav,
+  type DashboardNavItem,
+} from "@/components/layout/dashboard-nav";
+import { RouteProgressBar } from "@/components/layout/route-progress-bar";
+import { SignOutButton } from "@/components/layout/sign-out-button";
+import { hasPermission } from "@/lib/auth/authorization";
+import { getCurrentActor } from "@/lib/auth/session";
 import { logoutAction } from "@/modules/auth/auth.actions";
 
-export default function DashboardLayout({ children }: { children: ReactNode }) {
+export const instant = false;
+
+export default async function DashboardLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const actor = await getCurrentActor();
+  const navItems: DashboardNavItem[] = [
+    { href: "/dashboard", label: "Overview" },
+  ];
+
+  if (actor && hasPermission(actor.role, "staff.read")) {
+    navItems.push({ href: "/dashboard/staff", label: "Staff" });
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-paper">
+      <RouteProgressBar />
       <header className="border-b border-ink bg-paper">
-        <div className="flex h-1.5" aria-hidden="true">
-          <span className="w-3/5 bg-ink" />
-          <span className="w-2/5 bg-brick" />
-        </div>
-        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-3 sm:px-8 lg:px-12">
           <Link
             href="/dashboard"
             className="group flex items-baseline gap-3"
@@ -24,6 +44,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             </span>
           </Link>
 
+          <DashboardNav items={navItems} />
+
           <div className="flex items-center gap-3">
             <Link
               href="/"
@@ -32,12 +54,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               Public site
             </Link>
             <form action={logoutAction}>
-              <button
-                type="submit"
-                className="label-face border border-ink px-4 py-3 text-ink transition-colors hover:border-brick hover:bg-brick hover:text-paper"
-              >
-                Sign out
-              </button>
+              <SignOutButton />
             </form>
           </div>
         </div>
